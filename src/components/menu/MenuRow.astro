@@ -1,0 +1,75 @@
+---
+/**
+ * 写真なしのメニュー1行（料理名 …… 価格）。
+ */
+import NeedsCheck from '@/components/menu/NeedsCheck.astro';
+import type { MenuItem } from '@/data/menu/types';
+import { formatPrice, isPriceUnknown } from '@/lib/format';
+
+interface Props {
+  item: MenuItem;
+}
+const { item } = Astro.props;
+---
+
+<li class="menu-row">
+  <div class="menu-row__line">
+    <span class="menu-row__name">{item.name}</span>
+    <span class="menu-row__leader" aria-hidden="true"></span>
+    <span class:list={['menu-row__price', { 'is-unknown': isPriceUnknown(item) }]}>
+      {formatPrice(item)}
+    </span>
+  </div>
+  {item.description && <p class="menu-row__desc">{item.description}</p>}
+  {item.needsCheck && <NeedsCheck reason={item.needsCheck} />}
+</li>
+
+<style>
+  .menu-row {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-2xs);
+    padding-block: var(--space-sm);
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  .menu-row__line {
+    display: flex;
+    align-items: last baseline;
+    gap: var(--space-xs);
+    width: 100%;
+  }
+
+  .menu-row__name {
+    font-family: var(--font-serif);
+    color: var(--color-heading);
+    line-height: 1.7;
+  }
+
+  .menu-row__leader {
+    flex: 1;
+    min-width: 1.5rem;
+    border-bottom: 1px dotted var(--color-gray-300);
+    transform: translateY(-0.3em);
+  }
+
+  .menu-row__price {
+    font-family: var(--font-en);
+    font-size: var(--text-lg);
+    letter-spacing: 0.04em;
+    color: var(--color-heading);
+    white-space: nowrap;
+  }
+
+  .menu-row__price.is-unknown {
+    font-family: var(--font-sans);
+    font-size: var(--text-sm);
+    color: var(--color-muted);
+  }
+
+  .menu-row__desc {
+    font-size: var(--text-sm);
+    color: var(--color-muted);
+    line-height: 1.8;
+  }
+</style>

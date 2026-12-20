@@ -1,0 +1,167 @@
+---
+/**
+ * 下層ページ（ランチ・ディナーなど）の冒頭。
+ * パンくずリスト（トップへ戻る導線）・見出し・紹介文・写真を表示します。
+ */
+import Photo from '@/components/Photo.astro';
+import type { ImageMetadata } from 'astro';
+
+interface Props {
+  en: string;
+  ja: string;
+  lead?: string;
+  /** 見出し下に並べる補足（例: 提供時間） */
+  meta?: { label: string; value: string }[];
+  image?: ImageMetadata;
+  imageAlt?: string;
+}
+
+const { en, ja, lead, meta = [], image, imageAlt = '' } = Astro.props;
+---
+
+<div class="page-header">
+  <div class="container">
+    <nav class="breadcrumb" aria-label="現在地">
+      <ol role="list">
+        <li><a href="/">Top</a></li>
+        <li aria-current="page">{en}</li>
+      </ol>
+    </nav>
+
+    <div class="page-header__body">
+      <div class="page-header__text">
+        <h1 class="page-header__title">
+          <span class="page-header__en">{en}</span>
+          <span class="page-header__ja">{ja}</span>
+        </h1>
+        {lead && <p class="page-header__lead">{lead}</p>}
+        {
+          meta.length > 0 && (
+            <dl class="page-header__meta">
+              {meta.map((m) => (
+                <div>
+                  <dt>{m.label}</dt>
+                  <dd>{m.value}</dd>
+                </div>
+              ))}
+            </dl>
+          )
+        }
+      </div>
+
+      <Photo
+        class="page-header__photo"
+        src={image}
+        alt={imageAlt}
+        ratio="16 / 10"
+        sizes="(min-width: 64rem) 55vw, 100vw"
+        label={en}
+        priority
+      />
+    </div>
+  </div>
+</div>
+
+<style>
+  .page-header {
+    padding-block: var(--space-sm) var(--space-xl);
+  }
+
+  .breadcrumb ol {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    font-family: var(--font-en);
+    font-size: var(--text-sm);
+    letter-spacing: var(--tracking-wide);
+    color: var(--color-muted);
+  }
+
+  .breadcrumb li + li::before {
+    content: '/';
+    margin-inline: var(--space-xs);
+    color: var(--color-line);
+  }
+
+  .breadcrumb a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap-size);
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
+    text-decoration-color: var(--color-beige-400);
+  }
+
+  .breadcrumb a:hover {
+    color: var(--color-accent);
+  }
+
+  .page-header__body {
+    display: grid;
+    gap: var(--space-lg);
+    margin-top: var(--space-md);
+  }
+
+  .page-header__text {
+    display: grid;
+    gap: var(--space-md);
+    align-content: center;
+  }
+
+  .page-header__title {
+    display: grid;
+    gap: var(--space-xs);
+    font-weight: 400;
+  }
+
+  .page-header__en {
+    font-family: var(--font-en);
+    font-size: var(--text-display);
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: 0.02em;
+  }
+
+  .page-header__ja {
+    font-family: var(--font-sans);
+    font-size: var(--text-sm);
+    letter-spacing: var(--tracking-wider);
+    color: var(--color-muted);
+  }
+
+  .page-header__lead {
+    font-family: var(--font-serif);
+    font-size: var(--text-lg);
+    color: var(--color-heading);
+  }
+
+  .page-header__meta div {
+    display: flex;
+    gap: var(--space-sm);
+    font-size: var(--text-sm);
+  }
+
+  .page-header__meta dt {
+    color: var(--color-muted);
+  }
+
+  .page-header__meta dd {
+    margin: 0;
+  }
+
+  /* スマホでは写真を画面幅いっぱいに */
+  .page-header :global(.page-header__photo) {
+    margin-inline: calc(var(--gutter) * -1);
+  }
+
+  @media (min-width: 64rem) {
+    .page-header__body {
+      grid-template-columns: 5fr 7fr;
+      gap: var(--space-xl);
+    }
+
+    .page-header :global(.page-header__photo) {
+      margin-inline: 0 calc(var(--gutter) * -1);
+    }
+  }
+</style>

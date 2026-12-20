@@ -23,13 +23,13 @@ export type NavItem = {
 };
 
 /**
- * グローバルナビゲーション。
- * ページを追加したら href を `/menu/` のようなページのURLに変更してください。
- * 現在はトップページ内のセクションへのリンクです。
+ * グローバルナビゲーション（ヘッダー・スマホメニュー・フッター共通）。
+ * `/lunch/` のようなページURL、または `/#news` のようなトップページ内の位置を指定します。
  */
 export const navigation: NavItem[] = [
-  { label: 'コンセプト', en: 'Concept', href: '/#concept' },
-  { label: 'メニュー', en: 'Menu', href: '/#menu' },
+  { label: 'お店について', en: 'About', href: '/#about' },
+  { label: 'ランチ', en: 'Lunch', href: '/lunch/' },
+  { label: 'ディナー', en: 'Dinner', href: '/dinner/' },
   { label: 'お知らせ', en: 'News', href: '/#news' },
   { label: '店舗情報', en: 'Access', href: '/#access' },
 ];

@@ -1,0 +1,113 @@
+---
+/**
+ * メニューのカテゴリー1つ分。
+ * 写真のある料理はカード、写真のない料理は1行のリストで表示します。
+ */
+import MenuCard from '@/components/menu/MenuCard.astro';
+import MenuRow from '@/components/menu/MenuRow.astro';
+import type { MenuCategory } from '@/data/menu/types';
+
+interface Props {
+  category: MenuCategory;
+  /** 項目がないときに表示する文 */
+  emptyText?: string;
+}
+
+const { category, emptyText = 'メニュー資料の反映待ちです（要確認）。' } = Astro.props;
+const withPhoto = category.items.filter((item) => item.image);
+const withoutPhoto = category.items.filter((item) => !item.image);
+const headingId = `cat-${category.id}`;
+---
+
+<section id={category.id} class="category" aria-labelledby={headingId}>
+  <header class="category__head">
+    <h2 id={headingId} class="category__title">
+      <span class="category__en" aria-hidden="true">{category.en}</span>
+      <span class="category__ja">{category.label}</span>
+    </h2>
+    {category.description && <p class="category__desc">{category.description}</p>}
+  </header>
+
+  {
+    withPhoto.length > 0 && (
+      <div class="category__cards">
+        {withPhoto.map((item) => (
+          <MenuCard item={item} sizes="(min-width: 48rem) 50vw, 100vw" />
+        ))}
+      </div>
+    )
+  }
+
+  {
+    withoutPhoto.length > 0 && (
+      <ul role="list" class="category__list">
+        {withoutPhoto.map((item) => (
+          <MenuRow item={item} />
+        ))}
+      </ul>
+    )
+  }
+
+  {category.items.length === 0 && <p class="category__empty">{emptyText}</p>}
+</section>
+
+<style>
+  .category {
+    scroll-margin-top: calc(var(--header-height) + 4rem);
+  }
+
+  .category + .category {
+    margin-top: var(--space-xl);
+  }
+
+  .category__head {
+    display: grid;
+    gap: var(--space-xs);
+    padding-bottom: var(--space-sm);
+    border-bottom: 1px solid var(--color-gray-900);
+  }
+
+  .category__title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-2xs) var(--space-sm);
+    font-weight: 400;
+  }
+
+  .category__en {
+    font-family: var(--font-en);
+    font-size: var(--text-2xl);
+    line-height: 1.2;
+  }
+
+  .category__ja {
+    font-family: var(--font-sans);
+    font-size: var(--text-sm);
+    letter-spacing: var(--tracking-wide);
+    color: var(--color-muted);
+  }
+
+  .category__desc {
+    font-size: var(--text-sm);
+    color: var(--color-muted);
+  }
+
+  .category__cards {
+    display: grid;
+    gap: var(--space-lg);
+    padding-block: var(--space-lg) var(--space-sm);
+  }
+
+  .category__empty {
+    padding-block: var(--space-md);
+    font-size: var(--text-sm);
+    color: var(--color-muted);
+  }
+
+  @media (min-width: 48rem) {
+    .category__cards {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+</style>

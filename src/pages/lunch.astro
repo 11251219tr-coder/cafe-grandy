@@ -1,0 +1,92 @@
+---
+/**
+ * ランチページ（/lunch/）。
+ * 内容は src/data/menu/lunch.ts で編集します。
+ */
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHeader from '@/components/PageHeader.astro';
+import Section from '@/components/Section.astro';
+import SectionHeading from '@/components/SectionHeading.astro';
+import MenuCard from '@/components/menu/MenuCard.astro';
+import MenuFooter from '@/components/menu/MenuFooter.astro';
+import NeedsCheck from '@/components/menu/NeedsCheck.astro';
+import { lunchInfo, lunchItems, lunchServices } from '@/data/menu/lunch';
+import { getImage } from '@/lib/images';
+---
+
+<BaseLayout title="ランチメニュー" description="Cafe Grandy のランチメニュー。">
+  <PageHeader
+    en={lunchInfo.en}
+    ja={`${lunchInfo.label}メニュー`}
+    lead={lunchInfo.lead}
+    meta={[{ label: '提供時間', value: lunchInfo.hours }]}
+    image={getImage(lunchInfo.image)}
+    imageAlt={lunchInfo.imageAlt}
+  />
+
+  <Section tone="ivory" aria-labelledby="lunch-service">
+    <div class="service">
+      <SectionHeading en="Lunch Service" ja="ランチサービスについて" />
+      <ul role="list" class="service__list">
+        {
+          lunchServices.map((s) => (
+            <li class="service__item">
+              <h3 class="service__title">{s.title}</h3>
+              <p>{s.text}</p>
+              {s.needsCheck && <NeedsCheck reason={s.needsCheck} />}
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </Section>
+
+  <Section>
+    <SectionHeading en="Menu" ja="ランチメニュー" />
+    <div class="lunch-grid">
+      {lunchItems.map((item) => <MenuCard item={item} />)}
+    </div>
+    <MenuFooter other={{ href: '/dinner/', label: 'ディナーメニューを見る' }} />
+  </Section>
+</BaseLayout>
+
+<style>
+  .service__list {
+    display: grid;
+    gap: var(--space-md);
+  }
+
+  .service__item {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-xs);
+    padding: var(--space-md);
+    background: var(--color-white);
+  }
+
+  .service__title {
+    font-size: var(--text-lg);
+  }
+
+  .lunch-grid {
+    display: grid;
+    gap: var(--space-xl);
+  }
+
+  @media (min-width: 48rem) {
+    .service__list {
+      grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+    }
+
+    .lunch-grid {
+      grid-template-columns: repeat(2, 1fr);
+      gap: var(--space-xl) var(--space-lg);
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .lunch-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+</style>

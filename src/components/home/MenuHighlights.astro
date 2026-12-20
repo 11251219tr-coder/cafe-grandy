@@ -1,92 +1,85 @@
 ---
+/**
+ * おすすめ料理。
+ * src/data/menu/lunch.ts・dinner.ts で `recommended: true` を付けた料理を表示します（最大6件）。
+ * 1件もない間は、写真の仮枠を表示します。
+ */
 import Photo from '@/components/Photo.astro';
 import Section from '@/components/Section.astro';
 import SectionHeading from '@/components/SectionHeading.astro';
+import MenuCard from '@/components/menu/MenuCard.astro';
+import { dinnerCategories } from '@/data/menu/dinner';
+import { lunchItems } from '@/data/menu/lunch';
 
-/**
- * おすすめメニュー（仮）。
- * 実際のメニューが決まったら、ここ（または今後作る src/data/menu.ts）を差し替えます。
- */
-const items = [
-  { category: 'Food', name: '（仮）おすすめメニュー 1', note: '料理の説明が入ります。' },
-  { category: 'Sweets', name: '（仮）おすすめメニュー 2', note: '料理の説明が入ります。' },
-  { category: 'Drink', name: '（仮）おすすめメニュー 3', note: '料理の説明が入ります。' },
-];
+const recommended = [
+  ...lunchItems.filter((item) => item.recommended).map((item) => ({ item, kicker: 'Lunch' })),
+  ...dinnerCategories.flatMap((c) =>
+    c.items.filter((item) => item.recommended).map((item) => ({ item, kicker: 'Dinner' })),
+  ),
+].slice(0, 6);
 ---
 
-<Section id="menu" tone="ivory">
-  <SectionHeading en="Menu" ja="おすすめメニュー" align="center" />
+<Section id="recommend" tone="ivory">
+  <SectionHeading en="Recommended" ja="おすすめ料理" align="center" />
 
-  <ul role="list" class="menu-grid">
-    {
-      items.map((item, i) => (
-        <li class="menu-card" data-reveal style={`transition-delay: ${i * 0.12}s`}>
-          <Photo
-            alt={`${item.name}の写真（準備中）`}
-            ratio="4 / 5"
-            sizes="(min-width: 48rem) 33vw, 100vw"
-            label={item.category}
-          />
-          <div class="menu-card__body">
-            <p class="menu-card__category">{item.category}</p>
-            <h3 class="menu-card__name">{item.name}</h3>
-            <p class="menu-card__note">{item.note}</p>
+  {
+    recommended.length > 0 ? (
+      <div class="rec-grid">
+        {recommended.map(({ item, kicker }, i) => (
+          <div class="rec-grid__item" data-reveal style={`transition-delay: ${(i % 3) * 0.12}s`}>
+            <MenuCard item={item} kicker={kicker} ratio="4 / 5" />
           </div>
-        </li>
-      ))
-    }
-  </ul>
-
-  {/* メニューページ（/menu/）を作成したら、ここに一覧へのボタンを追加します。
-  <div class="menu-more">
-    <Button href="/menu/">メニュー一覧を見る</Button>
-  </div>
-  */}
+        ))}
+      </div>
+    ) : (
+      <>
+        <div class="rec-grid">
+          {[1, 2, 3].map((n, i) => (
+            <div class="rec-grid__item" data-reveal style={`transition-delay: ${i * 0.12}s`}>
+              <Photo
+                alt="おすすめ料理の写真（準備中）"
+                ratio="4 / 5"
+                sizes="(min-width: 48rem) 33vw, 100vw"
+                label={`Recommended ${n}`}
+              />
+            </div>
+          ))}
+        </div>
+        <p class="rec-empty">
+          おすすめ料理は、メニュー資料の反映後に表示されます（データで recommended を指定）。
+        </p>
+      </>
+    )
+  }
 </Section>
 
 <style>
-  .menu-grid {
+  .rec-grid {
     display: grid;
     gap: var(--space-xl);
   }
 
-  .menu-card__body {
-    display: grid;
-    gap: var(--space-2xs);
-    padding-top: var(--space-md);
-  }
-
-  .menu-card__category {
-    font-family: var(--font-en);
-    font-style: italic;
-    font-size: var(--text-base);
-    letter-spacing: var(--tracking-wide);
-    color: var(--color-accent);
-  }
-
-  .menu-card__name {
-    font-size: var(--text-lg);
-  }
-
-  .menu-card__note {
+  .rec-empty {
+    margin-top: var(--space-lg);
     font-size: var(--text-sm);
+    text-align: center;
     color: var(--color-muted);
   }
 
-  .menu-more {
-    display: flex;
-    justify-content: center;
-    margin-top: var(--space-xl);
-  }
-
   @media (min-width: 48rem) {
-    .menu-grid {
-      grid-template-columns: repeat(3, 1fr);
-      gap: var(--space-lg);
+    /* 件数が3の倍数でなくても中央にそろえる */
+    .rec-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: var(--space-xl) var(--space-lg);
     }
 
-    /* 中央のカードを少し下げて、リズムをつける */
-    .menu-card:nth-child(3n + 2) {
+    .rec-grid__item {
+      flex: 0 1 calc((100% - var(--space-lg) * 2) / 3);
+    }
+
+    .rec-grid__item:nth-child(3n + 2) {
       margin-top: var(--space-xl);
     }
   }

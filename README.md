@@ -25,7 +25,14 @@
 public/                  そのまま配信するファイル（favicon, robots.txt）
 src/
 ├── config/site.ts       店名・ナビゲーション・店舗情報・SNS（ここを編集すると全ページに反映）
-├── data/news.ts         お知らせ一覧
+├── data/
+│   ├── news.ts          お知らせ一覧
+│   └── menu/
+│       ├── lunch.ts     ランチ（紹介文・提供時間・サービス内容・メニュー）
+│       ├── dinner.ts    ディナー（カテゴリー別メニュー）
+│       ├── common.ts    価格表記などメニュー共通の注記
+│       └── types.ts     メニューデータの型（書き方のルール）
+├── lib/                 写真の読み込み・価格表示などの小さな処理
 ├── styles/global.css    色・文字・余白などのデザイン設定（CSS変数）
 ├── layouts/
 │   └── BaseLayout.astro 全ページ共通の枠（<head>, ヘッダー, フッター）
@@ -36,10 +43,14 @@ src/
 │   ├── Section.astro    余白を持ったセクションの箱
 │   ├── SectionHeading.astro  英字＋日本語の見出し
 │   ├── Button.astro
-│   └── home/            トップページの各セクション
+│   ├── PageHeader.astro 下層ページの冒頭（パンくず・見出し・写真）
+│   ├── menu/            メニュー表示用（カード・1行・カテゴリー・要確認マーク）
+│   └── home/            トップページの各セクション（LUNCH/DINNER入口・おすすめ料理など）
 ├── assets/images/       写真を置く場所（自動でWebP・複数サイズに変換）
 └── pages/               1ファイル = 1ページ
     ├── index.astro      トップページ
+    ├── lunch.astro      /lunch/
+    ├── dinner.astro     /dinner/
     └── 404.astro
 ```
 
@@ -48,6 +59,26 @@ src/
 ### 店舗情報・ナビゲーションを変える
 
 `src/config/site.ts` を編集します。
+
+### メニュー・価格を変える
+
+料理名・価格・説明文はページのファイルではなく、`src/data/menu/` のデータファイルで管理しています。
+
+```ts
+// src/data/menu/dinner.ts の例
+{ id: 'fish', label: '魚料理', en: 'Fish', items: [
+  { id: 'fish-01', name: '料理名', price: 1200 },
+  { id: 'fish-02', name: '料理名', price: 1500, image: 'menu/fish-02.jpg' }, // 写真付き
+  { id: 'fish-03', name: '料理名', price: null, needsCheck: '価格が資料で読み取れない' },
+] },
+```
+
+- `price: null` にすると価格欄に「要確認」と表示されます。「時価」などは `priceLabel` を使います。
+- 資料の表記や価格に不明点があるときは `needsCheck` に理由を書きます。画面に「要確認」マークが付くので、公開前にすべて解消してください。
+- `recommended: true` を付けた料理は、トップページの「おすすめ料理」に表示されます（最大6件）。
+- ディナーは写真のある料理がカード、ない料理が1行のリストで表示されます。
+
+> ⚠️ 現在、メニュー資料はまだ反映されていません。ランチは「（資料待ち）」の仮項目、ディナーは各カテゴリーが空です。
 
 ### ページを追加する
 
@@ -70,10 +101,19 @@ import SectionHeading from '@/components/SectionHeading.astro';
 
 追加したら `src/config/site.ts` の `navigation` の `href` を `/menu/` に変更します。
 
-### 写真を入れる
+### 写真を入れる・差し替える
 
-1. 写真を `src/assets/images/` に置きます（例: `dish-01.jpg`）。
-2. 使う場所で読み込み、`Photo` の `src` に渡します。
+**メニューの写真**は、`src/assets/images/menu/` に写真を置き、データファイルの `image` にファイル名を書くだけです。
+
+```ts
+{ id: 'lunch-01', name: '料理名', price: 1200, image: 'menu/lunch-01.jpg' },
+```
+
+差し替えるときは、同じファイル名で写真を上書きするか、`image` のファイル名を変えます。
+ファイルが見つからない場合は仮枠が表示され、ビルド時に警告が出ます。
+ランチ・ディナーの入口カードとページ冒頭の写真は、`lunchInfo.image` / `dinnerInfo.image` で指定します。
+
+**それ以外の写真**は、使う場所で読み込み、`Photo` の `src` に渡します。
 
 ```astro
 ---

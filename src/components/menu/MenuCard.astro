@@ -1,0 +1,94 @@
+---
+/**
+ * 写真付きのメニューカード（ランチ・ディナーの写真付き料理、おすすめ料理で使用）。
+ */
+import Photo from '@/components/Photo.astro';
+import NeedsCheck from '@/components/menu/NeedsCheck.astro';
+import type { MenuItem } from '@/data/menu/types';
+import { formatPrice, isPriceUnknown } from '@/lib/format';
+import { getImage } from '@/lib/images';
+
+interface Props {
+  item: MenuItem;
+  /** カードの上に小さく表示する分類（例: Lunch） */
+  kicker?: string;
+  ratio?: string;
+  sizes?: string;
+}
+
+const {
+  item,
+  kicker,
+  ratio = '4 / 3',
+  sizes = '(min-width: 64rem) 33vw, (min-width: 48rem) 50vw, 100vw',
+} = Astro.props;
+const image = getImage(item.image);
+---
+
+<article class="menu-card">
+  <Photo src={image} alt={item.imageAlt ?? item.name} ratio={ratio} sizes={sizes} label="Photo" />
+  <div class="menu-card__body">
+    {kicker && <p class="menu-card__kicker">{kicker}</p>}
+    <div class="menu-card__head">
+      <h3 class="menu-card__name">{item.name}</h3>
+      <p class:list={['menu-card__price', { 'is-unknown': isPriceUnknown(item) }]}>
+        {formatPrice(item)}
+      </p>
+    </div>
+    {item.description && <p class="menu-card__desc">{item.description}</p>}
+    {item.needsCheck && <NeedsCheck reason={item.needsCheck} />}
+  </div>
+</article>
+
+<style>
+  .menu-card {
+    display: grid;
+    align-content: start;
+  }
+
+  .menu-card__body {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-xs);
+    padding-top: var(--space-md);
+  }
+
+  .menu-card__kicker {
+    font-family: var(--font-en);
+    font-style: italic;
+    letter-spacing: var(--tracking-wide);
+    color: var(--color-accent);
+  }
+
+  .menu-card__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-2xs) var(--space-sm);
+    width: 100%;
+  }
+
+  .menu-card__name {
+    font-size: var(--text-lg);
+  }
+
+  .menu-card__price {
+    font-family: var(--font-en);
+    font-size: var(--text-lg);
+    letter-spacing: 0.04em;
+    color: var(--color-heading);
+    white-space: nowrap;
+  }
+
+  .menu-card__price.is-unknown {
+    font-family: var(--font-sans);
+    font-size: var(--text-sm);
+    color: var(--color-muted);
+  }
+
+  .menu-card__desc {
+    font-size: var(--text-sm);
+    color: var(--color-muted);
+  }
+</style>

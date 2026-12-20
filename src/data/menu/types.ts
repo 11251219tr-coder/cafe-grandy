@@ -1,0 +1,55 @@
+/**
+ * メニューデータの型定義。
+ * ランチ・ディナーのデータファイル（lunch.ts / dinner.ts）はこの形で書きます。
+ */
+
+export type MenuItem = {
+  /** 一意のID（英数字とハイフン）。並び替えても変わらないようにします。 */
+  id: string;
+  /** 料理名 */
+  name: string;
+  /** 価格（円・数値）。不明な場合は null にすると「要確認」と表示されます。 */
+  price: number | null;
+  /** 「時価」「1杯」など、数値以外で価格を表したいとき（price より優先して表示） */
+  priceLabel?: string;
+  /** 説明文（任意） */
+  description?: string;
+  /**
+   * 写真のファイル名（src/assets/images/ からのパス）。例: 'menu/lunch-hamburg.jpg'
+   * 未設定、またはファイルが見つからない場合は仮枠を表示します。
+   */
+  image?: string;
+  /** 写真の説明（読み上げ用）。省略時は料理名を使います。 */
+  imageAlt?: string;
+  /** トップページの「おすすめ料理」に表示する場合は true */
+  recommended?: boolean;
+  /**
+   * 資料の表記や価格に不明点がある場合に、その内容を書きます。
+   * 設定すると画面に「要確認」マークが表示されます。公開前にすべて解消してください。
+   */
+  needsCheck?: string;
+};
+
+export type MenuCategory = {
+  /** ページ内リンク用のID（英数字とハイフン） */
+  id: string;
+  /** カテゴリー名（日本語） */
+  label: string;
+  /** 英字の見出し（デザイン用） */
+  en: string;
+  description?: string;
+  items: MenuItem[];
+};
+
+/** ランチ・ディナー入口カードと各ページ冒頭の情報 */
+export type MealInfo = {
+  en: string;
+  label: string;
+  /** 提供時間。未確定なら「要確認」 */
+  hours: string;
+  /** トップページの入口カードと、ページ冒頭に表示する短い紹介文 */
+  lead: string;
+  /** 入口カード・ページ冒頭の写真（src/assets/images/ からのパス） */
+  image?: string;
+  imageAlt: string;
+};

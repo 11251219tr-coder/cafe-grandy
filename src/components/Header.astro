@@ -5,6 +5,10 @@
  * ナビゲーション項目は src/config/site.ts の `navigation` で編集します。
  */
 import { navigation, site } from '@/config/site';
+
+// 表示中のページ（/lunch/ など）のリンクを強調します
+const path = Astro.url.pathname.replace(/\/?$/, '/');
+const isCurrent = (href: string) => !href.includes('#') && href !== '/' && path === href;
 ---
 
 <header class="header" data-header>
@@ -18,7 +22,11 @@ import { navigation, site } from '@/config/site';
         {
           navigation.map((item) => (
             <li>
-              <a href={item.href} class="header__link">
+              <a
+                href={item.href}
+                class="header__link"
+                aria-current={isCurrent(item.href) ? 'page' : undefined}
+              >
                 {item.en}
               </a>
             </li>
@@ -43,10 +51,21 @@ import { navigation, site } from '@/config/site';
   <div class="mobile-menu" id="mobile-menu" data-menu hidden>
     <nav aria-label="メインメニュー（スマートフォン）">
       <ul role="list" class="mobile-menu__list">
+        <li>
+          <a href="/" class="mobile-menu__link" data-menu-link>
+            <span class="mobile-menu__en">Top</span>
+            <span class="mobile-menu__ja">トップページ</span>
+          </a>
+        </li>
         {
           navigation.map((item) => (
             <li>
-              <a href={item.href} class="mobile-menu__link" data-menu-link>
+              <a
+                href={item.href}
+                class="mobile-menu__link"
+                aria-current={isCurrent(item.href) ? 'page' : undefined}
+                data-menu-link
+              >
                 <span class="mobile-menu__en">{item.en}</span>
                 <span class="mobile-menu__ja">{item.label}</span>
               </a>
@@ -63,9 +82,7 @@ import { navigation, site } from '@/config/site';
     position: sticky;
     top: 0;
     z-index: 50;
-    background: rgb(255 255 255 / 0.88);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
+    background: var(--color-white);
     border-bottom: 1px solid transparent;
     transition: border-color var(--duration) var(--ease);
   }
@@ -126,6 +143,7 @@ import { navigation, site } from '@/config/site';
     transition: transform var(--duration) var(--ease);
   }
 
+  .header__link[aria-current='page']::after,
   .header__link:hover::after {
     transform: scaleX(1);
     transform-origin: left;
@@ -181,7 +199,7 @@ import { navigation, site } from '@/config/site';
 
   .mobile-menu__list {
     display: grid;
-    gap: var(--space-md);
+    gap: var(--space-xs);
   }
 
   .mobile-menu__link {
@@ -198,6 +216,10 @@ import { navigation, site } from '@/config/site';
     font-size: 1.75rem;
     color: var(--color-heading);
     letter-spacing: var(--tracking-wide);
+  }
+
+  .mobile-menu__link[aria-current='page'] .mobile-menu__en {
+    color: var(--color-accent);
   }
 
   .mobile-menu__ja {
