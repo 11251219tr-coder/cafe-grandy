@@ -1,5 +1,6 @@
 ---
 import Photo from '@/components/Photo.astro';
+import { getImage } from '@/lib/images';
 import { site } from '@/config/site';
 
 // 「、」の位置で区切り、スマホで言葉の途中で改行されないようにします。
@@ -24,7 +25,8 @@ const taglineParts = site.tagline.split(/(?<=、)/);
 
     <Photo
       class="hero__photo"
-      alt="看板料理の写真（準備中）"
+      src={getImage('home/hero-teishoku.jpg')}
+      alt="ハンバーグ定食と鶏唐揚げ定食"
       ratio="4 / 5"
       sizes="(min-width: 64rem) 58vw, 100vw"
       label="Main Visual"
