@@ -177,6 +177,8 @@ import { getImage } from '@/lib/images';
       a,
     ]),
   );
+  // 動きを減らす設定のときは、カテゴリーバーをアニメーションせずに瞬時に移動する
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const setActive = (id: string) => {
     links.forEach((a, key) => {
       const active = key === id;
@@ -187,7 +189,7 @@ import { getImage } from '@/lib/images';
         const list = a.closest('ul');
         if (list && list.scrollWidth > list.clientWidth) {
           const left = a.offsetLeft - (list.clientWidth - a.offsetWidth) / 2;
-          list.scrollTo({ left, behavior: 'smooth' });
+          list.scrollTo({ left, behavior: reduceMotion.matches ? 'auto' : 'smooth' });
         }
       } else {
         a.removeAttribute('aria-current');

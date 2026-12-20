@@ -76,7 +76,9 @@ const { href, variant = 'line', external = false } = Astro.props;
     transform: rotate(35deg);
   }
 
-  .button:hover .button__arrow {
-    transform: translateX(4px);
+  @media (prefers-reduced-motion: no-preference) {
+    .button:hover .button__arrow {
+      transform: translateX(var(--arrow-shift));
+    }
   }
 </style>

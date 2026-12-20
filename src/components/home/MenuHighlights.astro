@@ -46,7 +46,7 @@ const hasPhotos = showPhotos && recommended.some(({ item }) => item.image);
     recommended.length > 0 && hasPhotos && (
       <ul role="list" class="rec-grid">
         {recommended.map(({ item, meal, href }, i) => (
-          <li class="rec-grid__item" data-reveal style={`transition-delay: ${(i % 3) * 0.12}s`}>
+          <li class="rec-grid__item" data-reveal style={`--reveal-delay: ${(i % 3) * 0.12}s`}>
             <a href={href} class="rec-card">
               <Photo
                 src={getImage(item.image)}
@@ -164,12 +164,16 @@ const hasPhotos = showPhotos && recommended.some(({ item }) => item.image);
     transform: rotate(35deg);
   }
 
-  .rec-list__link:hover .rec-list__name {
-    color: var(--color-accent);
+  @media (hover: hover) and (pointer: fine) {
+    .rec-list__link:hover .rec-list__name {
+      color: var(--color-accent);
+    }
   }
 
-  .rec-list__link:hover .rec-list__arrow {
-    transform: translateX(4px);
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .rec-list__link:hover .rec-list__arrow {
+      transform: translateX(var(--arrow-shift));
+    }
   }
 
   @media (min-width: 48rem) {
@@ -234,12 +238,18 @@ const hasPhotos = showPhotos && recommended.some(({ item }) => item.image);
     transition: transform 1.2s var(--ease);
   }
 
-  .rec-card:hover :global(.photo__img) {
-    transform: scale(1.04);
+  /* マウスで操作できる端末だけ。スマホでタップ後に拡大が残らないように */
+  @media (hover: hover) and (pointer: fine) {
+    .rec-card:hover .rec-card__name {
+      color: var(--color-accent);
+    }
   }
 
-  .rec-card:hover .rec-card__name {
-    color: var(--color-accent);
+  /* 動きを減らす設定では写真を拡大しない */
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .rec-card:hover :global(.photo__img) {
+      transform: scale(1.04);
+    }
   }
 
   /* タブレット: 2列（3品目は中央）。写真が小さくなりすぎないように */

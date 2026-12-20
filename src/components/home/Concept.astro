@@ -96,6 +96,18 @@ import { about } from '@/config/site';
     border: 8px solid var(--color-white);
   }
 
+  /* 料理写真（小）は、店内写真より 0.15 秒遅れてふわっと表示 */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .concept__photos :global(.concept__photo-b) {
+      opacity: 0;
+      transition: opacity 1s var(--ease) 0.15s;
+    }
+
+    :global(.js) .concept__photos:global(.is-visible) :global(.concept__photo-b) {
+      opacity: 1;
+    }
+  }
+
   @media (min-width: 64rem) {
     .concept {
       grid-template-columns: 5fr 6fr;

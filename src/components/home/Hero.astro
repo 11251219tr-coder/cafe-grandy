@@ -106,6 +106,32 @@ const taglineParts = site.tagline.split(/(?<=、)/);
     display: inline-block;
   }
 
+  /*
+   * 開いたときに、キャッチコピー → 英字の順でふわっと表示（写真は最初から表示したまま）。
+   * 動きを減らす設定では表示しません。
+   */
+  @media (prefers-reduced-motion: no-preference) {
+    .hero__tagline {
+      animation: hero-fade-in 1s var(--ease) 0.1s both;
+    }
+
+    .hero__sub {
+      animation: hero-fade-in 1s var(--ease) 0.4s both;
+    }
+  }
+
+  @keyframes hero-fade-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
   .hero__scroll {
     display: none;
   }

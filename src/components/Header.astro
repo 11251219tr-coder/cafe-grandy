@@ -190,11 +190,13 @@ const isCurrent = (href: string) => !href.includes('#') && href !== '/' && path 
     background: var(--color-ivory);
     padding: var(--space-xl) var(--gutter) calc(var(--space-xl) + env(safe-area-inset-bottom));
     opacity: 0;
+    pointer-events: none; /* 閉じるフェード中は下のページを操作できるように */
     transition: opacity var(--duration) var(--ease);
   }
 
   .mobile-menu.is-open {
     opacity: 1;
+    pointer-events: auto;
   }
 
   .mobile-menu__list {
@@ -258,16 +260,31 @@ const isCurrent = (href: string) => !href.includes('#') && href !== '/' && path 
   }
 
   if (toggle && menu) {
+    // 閉じるときはフェードアウト（CSS の transition）が終わってから非表示にする
+    let hideTimer: number | undefined;
+    const hideIfClosed = () => {
+      window.clearTimeout(hideTimer);
+      if (!menu.classList.contains('is-open')) menu.hidden = true;
+    };
+    menu.addEventListener('transitionend', (event) => {
+      if (event.target === menu && event.propertyName === 'opacity') hideIfClosed();
+    });
+
     const setOpen = (open: boolean) => {
       toggle.setAttribute('aria-expanded', String(open));
       if (label) label.textContent = open ? 'メニューを閉じる' : 'メニューを開く';
+      // スクロールの固定はすぐに解除し、ページ内リンクへの移動を妨げない
       document.body.style.overflow = open ? 'hidden' : '';
+      window.clearTimeout(hideTimer);
       if (open) {
         menu.hidden = false;
+        menu.inert = false;
         requestAnimationFrame(() => menu.classList.add('is-open'));
       } else {
+        menu.inert = true; // フェード中のリンクにフォーカスや読み上げが残らないように
         menu.classList.remove('is-open');
-        menu.hidden = true;
+        // transitionend が来ない場合（非表示中・画面幅の変更など）の保険
+        hideTimer = window.setTimeout(hideIfClosed, 600);
       }
     };
 

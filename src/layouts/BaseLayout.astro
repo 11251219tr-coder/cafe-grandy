@@ -75,6 +75,15 @@ const ogImageUrl = ogImage && Astro.site ? new URL(ogImage, Astro.site).href : u
     <script>
       // [data-reveal] を付けた要素を、画面に入ったときにふわっと表示します。
       const targets = document.querySelectorAll<HTMLElement>('[data-reveal]');
+
+      // 「/#access」などで別ページから来たときは、移動先の内容をすぐに表示する
+      // （ページ切り替えのフェードと重なって、一瞬何も見えなくなるのを防ぐ）
+      const hashTarget = location.hash
+        ? document.getElementById(decodeURIComponent(location.hash.slice(1)))
+        : null;
+      hashTarget?.querySelectorAll<HTMLElement>('[data-reveal]').forEach((el) => {
+        el.classList.add('is-visible', 'is-instant');
+      });
       if ('IntersectionObserver' in window) {
         const observer = new IntersectionObserver(
           (entries) => {
@@ -87,10 +96,18 @@ const ogImageUrl = ogImage && Astro.site ? new URL(ogImage, Astro.site).href : u
           },
           { rootMargin: '0px 0px -10% 0px', threshold: 0.1 },
         );
-        targets.forEach((el) => observer.observe(el));
+        targets.forEach((el) => {
+          if (!el.classList.contains('is-visible')) observer.observe(el);
+        });
       } else {
         targets.forEach((el) => el.classList.add('is-visible'));
       }
+
+      // ページ内リンクのなめらかなスクロールは、読み込み後（URLの # への移動が済んでから）有効にする
+      const enableSmoothScroll = () =>
+        requestAnimationFrame(() => document.documentElement.classList.add('smooth-scroll'));
+      if (document.readyState === 'complete') enableSmoothScroll();
+      else window.addEventListener('load', enableSmoothScroll, { once: true });
     </script>
   </body>
 </html>

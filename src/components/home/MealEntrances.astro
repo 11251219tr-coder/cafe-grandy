@@ -28,7 +28,7 @@ const meals = [
           href={meal.href}
           class="meal-card"
           data-reveal
-          style={`transition-delay: ${i * 0.15}s`}
+          style={`--reveal-delay: ${i * 0.15}s`}
           aria-label={`${meal.label}メニューを見る`}
         >
           <Photo
@@ -98,7 +98,6 @@ const meals = [
   /* スマホでは写真を画面幅いっぱいに */
   .meal-card :global(.meal-card__photo) {
     margin-inline: calc(var(--gutter) * -1);
-    transition: opacity 0.6s var(--ease);
   }
 
   .meal-card :global(.photo__img),
@@ -106,9 +105,19 @@ const meals = [
     transition: transform 1.2s var(--ease);
   }
 
-  .meal-card:hover :global(.photo__img),
-  .meal-card:hover :global(.photo__placeholder) {
-    transform: scale(1.04);
+  /*
+   * マウスで操作できる端末だけ。スマホでタップ後に拡大が残らないように。
+   * 動きを減らす設定では写真の拡大・矢印の移動をしない
+   */
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .meal-card:hover :global(.photo__img),
+    .meal-card:hover :global(.photo__placeholder) {
+      transform: scale(1.04);
+    }
+
+    .meal-card:hover .meal-card__arrow {
+      transform: translateX(var(--arrow-shift));
+    }
   }
 
   /* 文字は写真の下に、写真と同じ幅でそろえる（白い枠を重ねない） */
@@ -200,9 +209,6 @@ const meals = [
     transform: rotate(35deg);
   }
 
-  .meal-card:hover .meal-card__arrow {
-    transform: translateX(6px);
-  }
 
   @media (min-width: 48rem) {
     .meals__grid {
