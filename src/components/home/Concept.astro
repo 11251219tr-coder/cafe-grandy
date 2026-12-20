@@ -2,6 +2,7 @@
 import Photo from '@/components/Photo.astro';
 import SectionHeading from '@/components/SectionHeading.astro';
 import Section from '@/components/Section.astro';
+import { about } from '@/config/site';
 ---
 
 <Section id="about" tone="white">
@@ -9,11 +10,17 @@ import Section from '@/components/Section.astro';
     <div class="concept__text" data-reveal>
       <SectionHeading en="About" ja="お店について" />
       <p class="concept__lead">
-        （仮）ここにお店のコンセプトの見出しが入ります。
+        {about.lead.map((phrase) => <span class="concept__phrase">{phrase}</span>)}
       </p>
-      <p>
-        （仮）ここにお店の想いやこだわりを紹介する文章が入ります。素材、料理、空間について、2〜3文程度で簡潔にまとめると読みやすくなります。
-      </p>
+      {
+        about.paragraphs.map((lines) => (
+          <p class="concept__body">
+            {lines.map((line) => (
+              <span class="concept__line">{line}</span>
+            ))}
+          </p>
+        ))
+      }
     </div>
 
     <div class="concept__photos" data-reveal>
@@ -44,6 +51,21 @@ import Section from '@/components/Section.astro';
   .concept__text {
     display: grid;
     gap: var(--space-md);
+  }
+
+  /* 見出しは「、」の位置で改行（言葉の途中で折り返さない） */
+  .concept__phrase {
+    display: inline-block;
+  }
+
+  /* 段落内の各文（昼・夜など）は行頭から始める */
+  .concept__line {
+    display: block;
+  }
+
+  /* 対応ブラウザ（Chrome・Edge）では文節の区切りで改行。非対応ブラウザは通常の折り返し */
+  .concept__body {
+    word-break: auto-phrase;
   }
 
   .concept__lead {
