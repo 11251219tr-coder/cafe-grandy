@@ -2,7 +2,8 @@
 /**
  * 店舗の外観写真（「Access」の直前）。
  * 背景色は直後の「Access」と同じにして、1つの流れとして見せます。
- * 写真は src/assets/images/home/exterior.webp（実際の店舗外観）。
+ * 写真は src/assets/images/home/exterior-shop.webp。
+ * 実際の店舗外観（exterior.webp）から、建物全体を残して左右の車・隣の建物を外すよう切り抜いたもの（切り抜きのみで加工なし）。
  */
 import Photo from '@/components/Photo.astro';
 import Section from '@/components/Section.astro';
@@ -18,10 +19,9 @@ const tone = news.length > 0 ? 'ivory' : 'white';
   <div class="shop" data-reveal>
     <SectionHeading en="Our Shop" ja="お店の外観" />
     <Photo
-      src={getImage('home/exterior.webp')}
+      src={getImage('home/exterior-shop.webp')}
       alt="Cafe Grandy の外観。白い外壁に木の扉、入口の横に G のロゴ看板"
       ratio="3 / 2"
-      position="center 45%"
       sizes="(min-width: 75rem) 72rem, 100vw"
       label="Exterior"
       class="shop__photo"
@@ -43,7 +43,7 @@ const tone = news.length > 0 ? 'ivory' : 'white';
     }
 
     .shop :global(.shop__photo .photo__img) {
-      object-position: center 40%;
+      object-position: center 10%;
     }
   }
 </style>
