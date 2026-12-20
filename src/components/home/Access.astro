@@ -85,7 +85,8 @@ const instagram = social.find((s) => s.label === 'Instagram' && s.href);
             src={shop.mapEmbedUrl}
             title={`${site.name}の地図`}
             loading="lazy"
-            referrerpolicy="no-referrer-when-downgrade"
+            referrerpolicy="strict-origin-when-cross-origin"
+            allowfullscreen
           />
         ) : (
           <div class="access__map-placeholder" role="img" aria-label="地図（準備中）">

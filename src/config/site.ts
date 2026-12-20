@@ -75,10 +75,11 @@ export const shop = {
   /** Googleマップのお店のページ（お店から共有されたリンク。スマホではマップアプリが開きます） */
   mapUrl: 'https://maps.app.goo.gl/vE3SWayr7gJBv3hBA',
   /**
-   * Googleマップの埋め込み（APIキー不要。店名＋住所で検索した位置を表示）。
-   * Googleマップの「共有 → 地図を埋め込む」で取得したURLに差し替えることもできます。
+   * Googleマップの埋め込み（お店のページの「共有 → 地図を埋め込む」で取得したURL）。
+   * 地図を変えるときは、同じ手順で出てくる <iframe> の src の値に差し替えます。
    */
-  mapEmbedUrl: `https://maps.google.com/maps?q=${encodeURIComponent(`${site.name} ${address}`)}&hl=ja&z=17&output=embed`,
+  mapEmbedUrl:
+    'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d203.51761619016813!2d136.755253994635!3d35.29897735169822!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x6003a767547ee061%3A0x9da36402ee4515bc!2z44Kr44OV44Kn44Kw44Op44Oz44OH44Kj!5e0!3m2!1sja!2sjp!4v1797771575227!5m2!1sja!2sjp',
 };
 
 export type SocialLink = {
