@@ -5,12 +5,13 @@
  * 転記元: Cafe Grandy メニュー転記資料（2026-12 受領）
  * 料理名・価格は資料の表記どおりです。勝手に表記を直さないでください。
  */
+import { shop } from '@/config/site';
 import type { MealInfo, MenuItem } from './types';
 
 export const lunchInfo: MealInfo = {
   en: 'Lunch',
   label: 'ランチ',
-  hours: '要確認',
+  hours: shop.hours.lunch, // src/config/site.ts の営業時間を参照
   lead: '肉の日も、魚の日も。その日の気分で選べる定食をご用意しています。',
   cardHeading: 'しっかり食べたい日の、定食ランチ。',
   cardText:

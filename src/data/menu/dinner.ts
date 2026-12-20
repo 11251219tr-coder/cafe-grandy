@@ -11,12 +11,13 @@
  *   { id: 'fish-03', name: '料理名', price: 1500, needsCheck: '確認内容' },     // 要確認
  *   { id: 'fish-04', name: '料理名', price: 1500, image: 'menu/fish-04.jpg' }, // 写真付き
  */
+import { shop } from '@/config/site';
 import type { MealInfo, MenuCategory } from './types';
 
 export const dinnerInfo: MealInfo = {
   en: 'Dinner',
   label: 'ディナー',
-  hours: '要確認',
+  hours: shop.hours.dinner, // src/config/site.ts の営業時間を参照
   lead: '特大の縞ホッケから、締めのお茶漬けまで。お酒とともに、気ままにお楽しみください。',
   cardHeading: '北海道の魚と、お酒で楽しむ夜を。',
   cardText:

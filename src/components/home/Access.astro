@@ -1,10 +1,13 @@
 ---
 import Section from '@/components/Section.astro';
 import SectionHeading from '@/components/SectionHeading.astro';
-import { shop, site } from '@/config/site';
+import { shop, site, social } from '@/config/site';
 
-const telHref = shop.tel ? `tel:${shop.tel.replace(/[^\d+]/g, '')}` : '';
-const mapSearchUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(shop.address)}`;
+const hours = [
+  { label: 'ランチ', value: shop.hours.lunch },
+  { label: 'ディナー', value: shop.hours.dinner },
+];
+const instagram = social.find((s) => s.label === 'Instagram' && s.href);
 ---
 
 <Section id="access" tone="ivory">
@@ -15,9 +18,10 @@ const mapSearchUrl = `https://www.google.com/maps/search/?api=1&query=${encodeUR
         <div class="access__row">
           <dt>住所</dt>
           <dd>
+            <span class="access__postal">{shop.postalCode}</span>
             {shop.address}
             <br />
-            <a class="access__link" href={mapSearchUrl} target="_blank" rel="noopener noreferrer">
+            <a class="access__link" href={shop.mapUrl} target="_blank" rel="noopener noreferrer">
               地図アプリで開く
             </a>
           </dd>
@@ -26,7 +30,7 @@ const mapSearchUrl = `https://www.google.com/maps/search/?api=1&query=${encodeUR
           <dt>営業時間</dt>
           <dd>
             {
-              shop.hours.map((h) => (
+              hours.map((h) => (
                 <span class="access__hours">
                   <span class="access__hours-label">{h.label}</span>
                   {h.value}
@@ -44,8 +48,20 @@ const mapSearchUrl = `https://www.google.com/maps/search/?api=1&query=${encodeUR
             <div class="access__row">
               <dt>電話</dt>
               <dd>
-                <a class="access__link" href={telHref}>
+                <a class="access__link access__tel" href={shop.telHref}>
                   {shop.tel}
+                </a>
+              </dd>
+            </div>
+          )
+        }
+        {
+          instagram && (
+            <div class="access__row">
+              <dt>Instagram</dt>
+              <dd>
+                <a class="access__link" href={instagram.href} target="_blank" rel="noopener noreferrer">
+                  {instagram.handle ?? instagram.label}
                 </a>
               </dd>
             </div>
@@ -106,6 +122,18 @@ const mapSearchUrl = `https://www.google.com/maps/search/?api=1&query=${encodeUR
 
   .access__row dd {
     margin: 0;
+  }
+
+  .access__postal {
+    display: block;
+    font-size: var(--text-sm);
+    color: var(--color-muted);
+  }
+
+  /* 電話番号は少し大きく、タップしやすく */
+  .access__tel {
+    font-size: var(--text-base);
+    letter-spacing: 0.04em;
   }
 
   .access__hours {

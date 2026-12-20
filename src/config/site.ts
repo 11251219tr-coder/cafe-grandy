@@ -54,21 +54,45 @@ export const navigation: NavItem[] = [
   { label: '店舗情報', en: 'Access', href: '/#access' },
 ];
 
-/** 店舗情報（仮）。未確定の項目は空文字のままにすると表示されません。 */
+/** 店舗情報（2026-12 確定）。席数など空文字の項目は表示されません。 */
+const postalCode = '〒494-0003';
+const address = '愛知県一宮市三条字郷西25-1';
+const tel = '090-9029-0798';
+
 export const shop = {
-  address: '〒000-0000 ○○県○○市○○ 0-0-0（仮）',
-  tel: '',
-  hours: [
-    { label: '平日', value: '00:00 – 00:00（仮）' },
-    { label: '土日祝', value: '00:00 – 00:00（仮）' },
-  ],
-  closed: '○曜日（仮）',
+  postalCode,
+  address,
+  tel,
+  /** 発信用リンク（tel:09090290798） */
+  telHref: `tel:${tel.replace(/[^\d+]/g, '')}`,
+  /** 提供時間。トップの店舗情報・LUNCH/DINNERカード・各ページ冒頭で共通に使います */
+  hours: {
+    lunch: '11:00〜14:00',
+    dinner: '17:00〜22:00',
+  },
+  closed: '火曜日・水曜日',
   seats: '',
-  /** Googleマップの埋め込みURL。決まったら設定します。 */
-  mapEmbedUrl: '',
+  /** Googleマップで住所の位置を開くリンク（スマホではマップアプリが開きます） */
+  mapUrl: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`,
+  /**
+   * Googleマップの埋め込み（APIキー不要の住所検索表示）。
+   * Googleマップの「共有 → 地図を埋め込む」で取得したURLに差し替えることもできます。
+   */
+  mapEmbedUrl: `https://maps.google.com/maps?q=${encodeURIComponent(address)}&hl=ja&z=17&output=embed`,
+};
+
+export type SocialLink = {
+  label: string;
+  href: string;
+  /** 表示用のアカウント名（例: @xxxx） */
+  handle?: string;
 };
 
 /** SNSリンク。URLが空のものは表示されません。 */
-export const social: { label: string; href: string }[] = [
-  { label: 'Instagram', href: '' },
+export const social: SocialLink[] = [
+  {
+    label: 'Instagram',
+    href: 'https://www.instagram.com/cafe_grandy2023/',
+    handle: '@cafe_grandy2023',
+  },
 ];
