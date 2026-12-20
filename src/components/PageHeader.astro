@@ -14,9 +14,11 @@ interface Props {
   meta?: { label: string; value: string }[];
   image?: ImageMetadata;
   imageAlt?: string;
+  /** 写真の見せる位置（CSS の object-position） */
+  imagePosition?: string;
 }
 
-const { en, ja, lead, meta = [], image, imageAlt = '' } = Astro.props;
+const { en, ja, lead, meta = [], image, imageAlt = '', imagePosition } = Astro.props;
 
 // 紹介文は「。」ごとに行を分け、さらに「、」の後ろで折り返せるようにします
 const leadSentences = (lead?.split(/(?<=。)/).filter(Boolean) ?? []).map((sentence) =>
@@ -70,6 +72,7 @@ const leadSentences = (lead?.split(/(?<=。)/).filter(Boolean) ?? []).map((sente
         class="page-header__photo"
         src={image}
         alt={imageAlt}
+        position={imagePosition}
         ratio="16 / 10"
         sizes="(min-width: 64rem) 55vw, 100vw"
         label={en}

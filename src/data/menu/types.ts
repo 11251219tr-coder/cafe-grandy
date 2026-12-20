@@ -53,9 +53,14 @@ export type MealInfo = {
   cardHeading: string;
   /** トップページの入口カードの本文 */
   cardText: string;
-  /** ランチ・ディナーページ冒頭の写真（src/assets/images/ からのパス） */
+  /**
+   * ランチ・ディナーページ冒頭の写真（src/assets/images/ からのパス）。16:10 の枠で表示します。
+   * 冒頭専用のファイル（pages/lunch-header.jpg など）なので、同じ名前で上書きすれば差し替えられます。
+   */
   image?: string;
   imageAlt: string;
+  /** 冒頭写真の見せる位置（例: 'center 70%' で少し下寄り）。写真を差し替えたら合わせて調整します */
+  imagePosition?: string;
   /** トップページの入口カードの写真（src/assets/images/ からのパス）。4:3 で表示します */
   cardImage?: string;
   cardImageAlt?: string;
