@@ -72,13 +72,13 @@ export const shop = {
   },
   closed: '火曜日・水曜日',
   seats: '',
-  /** Googleマップで住所の位置を開くリンク（スマホではマップアプリが開きます） */
-  mapUrl: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`,
+  /** Googleマップのお店のページ（お店から共有されたリンク。スマホではマップアプリが開きます） */
+  mapUrl: 'https://maps.app.goo.gl/vE3SWayr7gJBv3hBA',
   /**
-   * Googleマップの埋め込み（APIキー不要の住所検索表示）。
+   * Googleマップの埋め込み（APIキー不要。店名＋住所で検索した位置を表示）。
    * Googleマップの「共有 → 地図を埋め込む」で取得したURLに差し替えることもできます。
    */
-  mapEmbedUrl: `https://maps.google.com/maps?q=${encodeURIComponent(address)}&hl=ja&z=17&output=embed`,
+  mapEmbedUrl: `https://maps.google.com/maps?q=${encodeURIComponent(`${site.name} ${address}`)}&hl=ja&z=17&output=embed`,
 };
 
 export type SocialLink = {
