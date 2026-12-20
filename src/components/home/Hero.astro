@@ -67,6 +67,23 @@ const taglineParts = site.tagline.split(/(?<=、)/);
     color: var(--color-gray-700);
   }
 
+  /*
+   * 1列表示（スマホ・タブレット）ではヘッダーのロゴと店名が続いて見えるため、見た目だけ隠す。
+   * 見出し（h1）の一部として、検索エンジンや読み上げには「Cafe Grandy」が残ります。
+   * 絶対配置になるので grid の行と gap も詰まり、余白は残りません。
+   */
+  @media (max-width: 63.999rem) {
+    .hero__name {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+
   .hero__tagline {
     font-family: var(--font-serif);
     font-size: clamp(1.75rem, 1.2rem + 2.6vw, 3rem);
