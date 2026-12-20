@@ -148,9 +148,10 @@ const links = social.filter((s) => s.href);
   }
 
   @media (min-width: 48rem) {
+    /* ナビゲーションは店名と同じ高さから始める */
     .footer__inner {
       grid-template-columns: 1fr auto;
-      align-items: end;
+      align-items: start;
     }
   }
 </style>

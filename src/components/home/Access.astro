@@ -195,14 +195,28 @@ const tone = news.length > 0 ? 'ivory' : 'white';
     }
   }
 
+  /*
+   * PC: 左に見出し＋店舗情報、右に地図。
+   * 地図の上端を店舗情報一覧の上の線にそろえるため、見出しと一覧の行を subgrid で共有する
+   */
   @media (min-width: 64rem) {
     .access {
       grid-template-columns: 1fr 1fr;
-      align-items: center;
-      gap: var(--space-xl);
+      grid-template-rows: auto auto;
+      align-items: start;
+      gap: 0 var(--space-xl);
+    }
+
+    .access__info {
+      grid-column: 1;
+      grid-row: 1 / span 2;
+      display: grid;
+      grid-template-rows: subgrid;
     }
 
     .access__map {
+      grid-column: 2;
+      grid-row: 2;
       aspect-ratio: 1 / 1;
     }
   }

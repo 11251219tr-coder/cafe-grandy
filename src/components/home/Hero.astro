@@ -189,8 +189,9 @@ const taglineParts = site.tagline.split(/(?<=、)/);
       background: var(--color-line);
     }
 
+    /* 写真の右端は、ヘッダーや他のセクションと同じ線にそろえる */
     .hero :global(.hero__photo) {
-      margin-inline: 0 calc(var(--gutter) * -1);
+      margin-inline: 0;
       aspect-ratio: 4 / 4.2;
     }
   }
