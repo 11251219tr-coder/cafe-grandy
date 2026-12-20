@@ -1,0 +1,62 @@
+# 確認用サイト（GitHub Pages）への自動公開。
+#
+# 作業ブランチに push すると、サイトをビルドして
+#   https://<アカウント名>.github.io/<リポジトリ名>/
+# に公開します。正式公開ではなく、ブラウザで確認するための一時的なサイトです。
+#
+# - ベースパス（/<リポジトリ名>）を付けてビルドします（PAGES_BASE）。
+# - 全ページに noindex, nofollow を付け、検索エンジンに登録されないようにします（PREVIEW_NOINDEX）。
+# - 通常の `npm run build`（正式公開用）の出力には影響しません。
+#
+# 事前に必要なリポジトリ設定（README「確認用サイト」参照）:
+#   Settings → Pages → Source を「GitHub Actions」にする
+#   Settings → Environments → github-pages で、このブランチからのデプロイを許可する
+name: Preview site (GitHub Pages)
+
+on:
+  push:
+    branches:
+      - claude/kind-euler-84bl9t
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+
+      - name: Build (preview)
+        run: npm run build
+        env:
+          PAGES_BASE: /${{ github.event.repository.name }}
+          PREVIEW_NOINDEX: 'true'
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

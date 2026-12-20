@@ -9,13 +9,14 @@ import Photo from '@/components/Photo.astro';
 import { dinnerInfo } from '@/data/menu/dinner';
 import { lunchInfo } from '@/data/menu/lunch';
 import { getImage } from '@/lib/images';
+import { withBase } from '@/lib/url';
 
 /** 見出しを「、」の後ろで区切り、語の途中で改行されないようにする */
 const toPhrases = (text: string) => text.split(/(?<=、)/);
 
 const meals = [
-  { ...lunchInfo, href: '/lunch/' },
-  { ...dinnerInfo, href: '/dinner/' },
+  { ...lunchInfo, href: withBase('/lunch/') },
+  { ...dinnerInfo, href: withBase('/dinner/') },
 ];
 ---
 

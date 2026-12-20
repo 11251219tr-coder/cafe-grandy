@@ -5,15 +5,17 @@
  * ナビゲーション項目は src/config/site.ts の `navigation` で編集します。
  */
 import { navigation, site } from '@/config/site';
+import { withBase } from '@/lib/url';
 
 // 表示中のページ（/lunch/ など）のリンクを強調します
 const path = Astro.url.pathname.replace(/\/?$/, '/');
-const isCurrent = (href: string) => !href.includes('#') && href !== '/' && path === href;
+const isCurrent = (href: string) =>
+  !href.includes('#') && href !== '/' && path === withBase(href);
 ---
 
 <header class="header" data-header>
   <div class="header__inner container">
-    <a href="/" class="header__logo" aria-label={`${site.name} トップページ`}>
+    <a href={withBase('/')} class="header__logo" aria-label={`${site.name} トップページ`}>
       <span class="header__logo-en">{site.name}</span>
     </a>
 
@@ -23,7 +25,7 @@ const isCurrent = (href: string) => !href.includes('#') && href !== '/' && path 
           navigation.map((item) => (
             <li>
               <a
-                href={item.href}
+                href={withBase(item.href)}
                 class="header__link"
                 aria-current={isCurrent(item.href) ? 'page' : undefined}
               >
@@ -52,7 +54,7 @@ const isCurrent = (href: string) => !href.includes('#') && href !== '/' && path 
     <nav aria-label="メインメニュー（スマートフォン）">
       <ul role="list" class="mobile-menu__list">
         <li>
-          <a href="/" class="mobile-menu__link" data-menu-link>
+          <a href={withBase('/')} class="mobile-menu__link" data-menu-link>
             <span class="mobile-menu__en">Top</span>
             <span class="mobile-menu__ja">トップページ</span>
           </a>
@@ -61,7 +63,7 @@ const isCurrent = (href: string) => !href.includes('#') && href !== '/' && path 
           navigation.map((item) => (
             <li>
               <a
-                href={item.href}
+                href={withBase(item.href)}
                 class="mobile-menu__link"
                 aria-current={isCurrent(item.href) ? 'page' : undefined}
                 data-menu-link

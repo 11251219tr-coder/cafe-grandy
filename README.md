@@ -142,5 +142,23 @@ import dish01 from '@/assets/images/dish-01.jpg';
 
 ## 公開について
 
-まだ公開設定はしていません。`public/robots.txt` で検索エンジンへの登録も止めています。
+まだ正式公開の設定はしていません。`public/robots.txt` で検索エンジンへの登録も止めています。
 公開時には `astro.config.mjs` の `site`（必要に応じて `base`）と `robots.txt` を更新します。
+
+### 確認用サイト（GitHub Pages・一時的）
+
+作業ブランチ `claude/kind-euler-84bl9t` に push すると、`.github/workflows/preview-pages.yml` が
+サイトをビルドして `https://11251219tr-coder.github.io/cafe-grandy/` に公開します。
+
+- ベースパス `/cafe-grandy` を付けてビルドします（環境変数 `PAGES_BASE`）。サイト内リンクは `src/lib/url.ts` の `withBase()` で付けています。
+- 全ページに `<meta name="robots" content="noindex, nofollow">` を付けます（環境変数 `PREVIEW_NOINDEX`）。
+  GitHub Pages のプロジェクトページでは `robots.txt` が効かないため、こちらで検索エンジンへの登録を防ぎます。
+- 通常の `npm run build`（正式公開用）は、どちらの環境変数も使わないので従来どおりの出力です。
+
+初回だけ、リポジトリの設定が必要です。
+
+1. Settings → Pages → Build and deployment の Source を「GitHub Actions」にする
+2. Settings → Environments → `github-pages` → Deployment branches and tags に `claude/kind-euler-84bl9t` を追加する
+3. Actions タブで「Preview site (GitHub Pages)」を実行（Run workflow）するか、作業ブランチに push する
+
+確認用サイトをやめるときは、Settings → Pages で公開を止め（Unpublish site）、このワークフローファイルを削除します。

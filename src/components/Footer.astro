@@ -1,5 +1,6 @@
 ---
 import { navigation, shop, site, social } from '@/config/site';
+import { withBase } from '@/lib/url';
 
 const year = new Date().getFullYear();
 const links = social.filter((s) => s.href);
@@ -8,7 +9,7 @@ const links = social.filter((s) => s.href);
 <footer class="footer">
   <div class="footer__inner container">
     <div class="footer__brand">
-      <a href="/" class="footer__logo">{site.name}</a>
+      <a href={withBase('/')} class="footer__logo">{site.name}</a>
       <p class="footer__tagline">{site.tagline}</p>
       <address class="footer__info">
         <span>{shop.postalCode} {shop.address}</span>
@@ -26,7 +27,7 @@ const links = social.filter((s) => s.href);
         {
           navigation.map((item) => (
             <li>
-              <a href={item.href} class="footer__link">
+              <a href={withBase(item.href)} class="footer__link">
                 {item.label}
               </a>
             </li>

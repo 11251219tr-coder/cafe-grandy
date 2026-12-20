@@ -17,17 +17,18 @@ import { lunchItems } from '@/data/menu/lunch';
 import type { MenuItem } from '@/data/menu/types';
 import { formatPrice } from '@/lib/format';
 import { getImage } from '@/lib/images';
+import { withBase } from '@/lib/url';
 
 type Entry = { item: MenuItem; meal: 'Lunch' | 'Dinner'; href: string };
 
 const recommended: Entry[] = [
   ...lunchItems
     .filter((item) => item.recommended)
-    .map((item) => ({ item, meal: 'Lunch' as const, href: `/lunch/#${item.id}` })),
+    .map((item) => ({ item, meal: 'Lunch' as const, href: withBase(`/lunch/#${item.id}`) })),
   ...dinnerCategories.flatMap((c) =>
     c.items
       .filter((item) => item.recommended)
-      .map((item) => ({ item, meal: 'Dinner' as const, href: `/dinner/#${item.id}` })),
+      .map((item) => ({ item, meal: 'Dinner' as const, href: withBase(`/dinner/#${item.id}`) })),
   ),
 ].slice(0, 6);
 
