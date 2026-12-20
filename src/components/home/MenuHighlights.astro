@@ -137,6 +137,7 @@ const hasPhotos = showPhotos && recommended.some(({ item }) => item.image);
     grid-area: price;
     font-family: var(--font-en);
     font-size: var(--text-lg);
+    font-variant-numeric: lining-nums tabular-nums; /* メニューページの価格と同じ数字の形に */
     letter-spacing: 0.04em;
     color: var(--color-heading);
     white-space: nowrap;
@@ -229,6 +230,7 @@ const hasPhotos = showPhotos && recommended.some(({ item }) => item.image);
     margin-left: auto;
     font-family: var(--font-en);
     font-size: var(--text-lg);
+    font-variant-numeric: lining-nums tabular-nums; /* メニューページの価格と同じ数字の形に */
     color: var(--color-heading);
     white-space: nowrap;
   }

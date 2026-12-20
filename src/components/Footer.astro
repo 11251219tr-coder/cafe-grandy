@@ -55,7 +55,8 @@ const links = social.filter((s) => s.href);
 
 <style>
   .footer {
-    margin-top: var(--space-section);
+    /* 直前のセクションにも下の余白があるので、二重に空きすぎないよう控えめに */
+    margin-top: var(--space-lg);
     padding-block: var(--space-xl) calc(var(--space-md) + env(safe-area-inset-bottom));
     background: var(--color-beige-100);
     color: var(--color-gray-700);

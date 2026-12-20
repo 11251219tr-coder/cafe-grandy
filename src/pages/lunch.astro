@@ -11,6 +11,7 @@ import MenuCard from '@/components/menu/MenuCard.astro';
 import MenuFooter from '@/components/menu/MenuFooter.astro';
 import { lunchInfo, lunchItems, lunchServices } from '@/data/menu/lunch';
 import { getImage } from '@/lib/images';
+import { splitPhrases } from '@/lib/phrases';
 
 // 写真のある料理は大きめのカードで先に並べ、残りは文字のカードで続けます
 const photoItems = lunchItems.filter((item) => item.image);
@@ -32,7 +33,16 @@ const textItems = lunchItems.filter((item) => !item.image);
     <div class="service">
       <SectionHeading en="Lunch Service" ja="ランチサービスについて" />
       <ul role="list" class="service__list">
-        {lunchServices.map((text) => <li class="service__item">{text}</li>)}
+        {
+          lunchServices.map((text) => (
+            <li class="service__item">
+              {/* 語句の途中（「サラ／ダ」「不／可」など）で改行しないよう、まとまりごとに包む */}
+              {splitPhrases(text).map((phrase) => (
+                <span class="service__phrase">{phrase}</span>
+              ))}
+            </li>
+          ))
+        }
       </ul>
     </div>
   </Section>
@@ -66,6 +76,10 @@ const textItems = lunchItems.filter((item) => !item.image);
     position: relative;
     padding: var(--space-sm) 0 var(--space-sm) 1.25em;
     border-bottom: 1px solid var(--color-line);
+  }
+
+  .service__phrase {
+    display: inline-block;
   }
 
   .service__item:last-child {

@@ -161,6 +161,16 @@ import { getImage } from '@/lib/images';
   }
 
   @media (min-width: 64rem) {
+    /* PCでは一覧を2列にするため、本文と同じ幅まで広げる */
+    :global(.dinner-menu > .container) {
+      max-width: calc(var(--container-max) + var(--gutter) * 2);
+    }
+
+    /* 注記はメニュー一覧（右側の列）にそろえる */
+    .extra {
+      margin-left: calc(17rem + var(--space-xl));
+    }
+
     .cat-nav__list {
       flex-wrap: wrap;
       justify-content: center;

@@ -191,8 +191,9 @@ const leadSentences = (lead?.split(/(?<=。)/).filter(Boolean) ?? []).map((sente
       gap: var(--space-xl);
     }
 
+    /* PCでは写真の右端を本文（ナビ）の右端にそろえる */
     .page-header :global(.page-header__photo) {
-      margin-inline: 0 calc(var(--gutter) * -1);
+      margin-inline: 0;
     }
   }
 </style>

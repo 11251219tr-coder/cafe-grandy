@@ -22,10 +22,10 @@ export const dinnerInfo: MealInfo = {
   cardHeading: '北海道の魚と、お酒で楽しむ夜を。',
   cardText:
     '北海道直送の魚料理をはじめ、焼き物・揚げ物・おつまみなど居酒屋メニューを豊富にご用意。ビールや日本酒、ワインとご一緒にどうぞ。',
-  // 冒頭の写真（仮：メニュー写真と同じもの）。専用写真は同じファイル名で上書きすれば差し替わります
-  image: 'pages/dinner-header.jpg',
-  imageAlt: '縞ホッケ（特大）',
-  imagePosition: 'center 60%',
+  // 冒頭の写真（実物の麻婆豆腐。直後の魚料理の写真と重ならないもの）
+  image: 'menu/dinner-mapo.jpg',
+  imageAlt: '麻婆豆腐',
+  imagePosition: 'center 50%',
   cardImage: 'home/meal-dinner.jpg',
   cardImageAlt: '魚とマグロの刺身（日替わりメニュー）',
   // マグロの刺身は日替わりのため、写真に「本日のおすすめ」の注記を重ねて表示します

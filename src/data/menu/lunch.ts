@@ -16,10 +16,10 @@ export const lunchInfo: MealInfo = {
   cardHeading: 'しっかり食べたい日の、定食ランチ。',
   cardText:
     'ハンバーグや鶏唐揚げ、焼魚などの定食を中心にご用意。ごはん・お味噌汁・サラダ小鉢付きで、気軽にお楽しみいただけます。',
-  // 冒頭の写真（仮：メニュー写真と同じもの）。専用写真は同じファイル名で上書きすれば差し替わります
-  image: 'pages/lunch-header.jpg',
-  imageAlt: 'ハンバーグ',
-  imagePosition: 'center 70%',
+  // 冒頭の写真（実物の定食写真。下のメニュー写真と重ならないもの）
+  image: 'home/hero-teishoku.jpg',
+  imageAlt: 'ハンバーグ定食と鶏唐揚げ定食',
+  imagePosition: 'center 55%',
   cardImage: 'home/meal-lunch.jpg',
   cardImageAlt: 'ハンバーグ',
 };

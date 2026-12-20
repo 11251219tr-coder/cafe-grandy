@@ -75,6 +75,8 @@ const { item } = Astro.props;
     flex: 0 0 auto;
     font-family: var(--font-en);
     font-size: var(--text-lg);
+    /* 欧文書体の数字は高さが不揃い（オールドスタイル）なので、高さと幅をそろえて読みやすく */
+    font-variant-numeric: lining-nums tabular-nums;
     letter-spacing: 0.04em;
     color: var(--color-heading);
     white-space: nowrap;
