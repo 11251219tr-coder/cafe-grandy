@@ -32,7 +32,8 @@ const { id, tone = 'white', narrow = false, class: className, ...rest } = Astro.
   }
 
   /* 白→白が続くときは上の余白を詰めすぎないよう調整 */
-  .section--white + .section--white {
+  .section--white + .section--white,
+  .section--ivory + .section--ivory {
     padding-top: 0;
   }
 </style>

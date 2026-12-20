@@ -11,6 +11,7 @@ import MealEntrances from '@/components/home/MealEntrances.astro';
 import MenuHighlights from '@/components/home/MenuHighlights.astro';
 import News from '@/components/home/News.astro';
 import { news } from '@/data/news';
+import ShopExterior from '@/components/home/ShopExterior.astro';
 import Access from '@/components/home/Access.astro';
 import { restaurantJsonLd } from '@/lib/structuredData';
 ---
@@ -21,5 +22,6 @@ import { restaurantJsonLd } from '@/lib/structuredData';
   <MealEntrances />
   <MenuHighlights />
   {news.length > 0 && <News />}
+  <ShopExterior />
   <Access />
 </BaseLayout>
