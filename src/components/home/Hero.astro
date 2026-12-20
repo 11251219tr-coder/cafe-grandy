@@ -9,13 +9,13 @@ const taglineParts = site.tagline.split(/(?<=、)/);
 <section class="hero" aria-labelledby="hero-title">
   <div class="hero__inner container">
     <div class="hero__text">
-      <p class="hero__en" aria-hidden="true">Seasonal Kitchen &amp; Coffee</p>
       <h1 id="hero-title" class="hero__title">
         <span class="hero__name">{site.name}</span>
         <span class="hero__tagline">
           {taglineParts.map((part) => <span class="hero__phrase">{part}</span>)}
         </span>
       </h1>
+      <p class="hero__sub">{site.taglineEn}</p>
       <a href="#about" class="hero__scroll">
         <span>Scroll</span>
         <span class="hero__scroll-line" aria-hidden="true"></span>
@@ -51,34 +51,36 @@ const taglineParts = site.tagline.split(/(?<=、)/);
     padding-top: var(--space-xs);
   }
 
-  .hero__en {
-    font-family: var(--font-en);
-    font-style: italic;
-    font-size: var(--text-lg);
-    letter-spacing: var(--tracking-wide);
-    color: var(--color-accent);
-  }
-
   .hero__title {
     display: grid;
     gap: var(--space-sm);
     font-weight: 400;
   }
 
-  /* ヘッダーのロゴと重複して見えないよう、PCでも控えめなサイズに */
+  /* 店名はヘッダーのロゴと重なるため控えめに。主役は日本語のメインキャッチ */
   .hero__name {
     font-family: var(--font-en);
-    font-size: clamp(2.5rem, 1.6rem + 3.2vw, 4.25rem);
+    font-size: var(--text-xl);
     font-weight: 400;
     line-height: 1;
-    letter-spacing: 0.02em;
+    letter-spacing: var(--tracking-wide);
+    color: var(--color-gray-700);
   }
 
   .hero__tagline {
     font-family: var(--font-serif);
-    font-size: var(--text-lg);
+    font-size: clamp(1.75rem, 1.2rem + 2.6vw, 3rem);
+    line-height: 1.5;
+    letter-spacing: 0.06em;
+    color: var(--color-heading);
+  }
+
+  /* 英字は添える程度に、小さく淡く */
+  .hero__sub {
+    font-family: var(--font-en);
+    font-size: var(--text-sm);
     letter-spacing: var(--tracking-wider);
-    color: var(--color-gray-700);
+    color: var(--color-muted);
   }
 
   .hero__phrase {
@@ -115,11 +117,11 @@ const taglineParts = site.tagline.split(/(?<=、)/);
       grid-template-rows: 1fr auto auto 1fr;
     }
 
-    .hero__en {
+    .hero__title {
       grid-row: 2;
     }
 
-    .hero__title {
+    .hero__sub {
       grid-row: 3;
     }
 
