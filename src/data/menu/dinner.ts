@@ -81,7 +81,7 @@ export const dinnerCategories: MenuCategory[] = [
       { id: 'pasta-ume-bacon', name: '梅・ベーコン', price: 1500 },
       { id: 'pasta-kinoko', name: 'キノコ（クリーム・和風）', price: 1500 },
       { id: 'pasta-asari', name: 'あさりビアンコ', price: 1500 },
-      { id: 'pasta-napolitan', name: '鉄板ナポリタン', price: 1500, recommended: true },
+      { id: 'pasta-napolitan', name: '鉄板ナポリタン', price: 1500 },
       { id: 'pasta-peperoncino', name: 'ペペロンチーノ', price: 1300 },
       { id: 'pasta-aona', name: '青菜', price: 1300 },
       { id: 'pasta-tomato-garlic', name: 'トマトガーリック', price: 1300 },
