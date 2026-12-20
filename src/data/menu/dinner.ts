@@ -24,6 +24,8 @@ export const dinnerInfo: MealInfo = {
     '北海道直送の魚料理をはじめ、焼き物・揚げ物・おつまみなど居酒屋メニューを豊富にご用意。ビールや日本酒、ワインとご一緒にどうぞ。',
   image: undefined, // 例: 'menu/dinner-hero.jpg'
   imageAlt: 'ディナーの料理写真',
+  cardImage: 'home/meal-dinner.jpg',
+  cardImageAlt: '魚とマグロの刺身',
 };
 
 export const dinnerCategories: MenuCategory[] = [

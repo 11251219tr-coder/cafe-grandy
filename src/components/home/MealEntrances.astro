@@ -3,7 +3,7 @@
  * トップページの LUNCH / DINNER 入口。
  * 写真を大きく使ったカードで、それぞれのメニューページへ移動します。
  * 文言・写真は src/data/menu/lunch.ts と dinner.ts の lunchInfo / dinnerInfo で編集します。
- * （見出しは cardHeading、本文は cardText）
+ * （見出しは cardHeading、本文は cardText、写真は cardImage）
  */
 import Photo from '@/components/Photo.astro';
 import { dinnerInfo } from '@/data/menu/dinner';
@@ -33,8 +33,8 @@ const meals = [
         >
           <Photo
             class="meal-card__photo"
-            src={getImage(meal.image)}
-            alt={meal.imageAlt}
+            src={getImage(meal.cardImage)}
+            alt={meal.cardImageAlt ?? meal.imageAlt}
             ratio="4 / 3"
             sizes="(min-width: 48rem) 50vw, 100vw"
             label={meal.en}
@@ -196,9 +196,9 @@ const meals = [
       gap: var(--space-lg);
     }
 
+    /* 写真は PC でもスマホと同じ横長 4:3 */
     .meal-card :global(.meal-card__photo) {
       margin-inline: 0;
-      aspect-ratio: 4 / 5;
     }
 
     /* タブレット〜小さめのPCは本文が2〜3行になるため、3行分を確保して左右の高さをそろえる */

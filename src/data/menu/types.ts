@@ -53,7 +53,10 @@ export type MealInfo = {
   cardHeading: string;
   /** トップページの入口カードの本文 */
   cardText: string;
-  /** 入口カード・ページ冒頭の写真（src/assets/images/ からのパス） */
+  /** ランチ・ディナーページ冒頭の写真（src/assets/images/ からのパス） */
   image?: string;
   imageAlt: string;
+  /** トップページの入口カードの写真（src/assets/images/ からのパス）。4:3 で表示します */
+  cardImage?: string;
+  cardImageAlt?: string;
 };
