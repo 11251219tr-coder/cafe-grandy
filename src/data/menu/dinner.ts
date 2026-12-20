@@ -27,7 +27,9 @@ export const dinnerInfo: MealInfo = {
   imageAlt: '縞ホッケ（特大）',
   imagePosition: 'center 60%',
   cardImage: 'home/meal-dinner.jpg',
-  cardImageAlt: '魚とマグロの刺身',
+  cardImageAlt: '魚とマグロの刺身（日替わりメニュー）',
+  // マグロの刺身は日替わりのため、写真に「本日のおすすめ」の注記を重ねて表示します
+  cardImageNote: '日替わり・本日のおすすめより',
 };
 
 export const dinnerCategories: MenuCategory[] = [
@@ -54,7 +56,6 @@ export const dinnerCategories: MenuCategory[] = [
         name: 'その他の魚',
         price: null,
         priceLabel: '本日のおすすめに記載',
-        needsCheck: '「本日のおすすめに記載」という運用でよいか確認',
       },
     ],
   },
@@ -68,7 +69,6 @@ export const dinnerCategories: MenuCategory[] = [
         id: 'stir-enokibutter',
         name: '榎バター',
         price: 500,
-        needsCheck: '正式な料理名を確認',
       },
       { id: 'stir-shimejibutter', name: 'しめじバター', price: 500 },
       { id: 'stir-niratama', name: 'ニラ玉', price: 500 },
@@ -87,7 +87,6 @@ export const dinnerCategories: MenuCategory[] = [
         id: 'stir-butaniku-garlic',
         name: '豚肉ニンニクゴロゴロ',
         price: 900,
-        needsCheck: '料理名の表記を確認',
       },
       { id: 'stir-keichan', name: '鶏ちゃん焼き', price: 1000 },
     ],
@@ -118,7 +117,6 @@ export const dinnerCategories: MenuCategory[] = [
         id: 'noodles-somen-kakiage',
         name: 'そうめんと Bigかき揚げ',
         price: 1600,
-        needsCheck: '正式な商品名を確認',
       },
       { id: 'noodles-yakibifun', name: '焼きビーフン', price: 1200 },
       { id: 'noodles-yakisoba', name: '焼きそば', price: 1000 },

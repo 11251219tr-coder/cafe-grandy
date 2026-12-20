@@ -3,11 +3,11 @@
  */
 
 /**
- * 価格表示の注記。税込・税別の別が確認できるまで「要確認」としています。
- * 確定したら文言を変更し、priceNoteNeedsCheck を空文字にしてください。
+ * 価格表示の注記（2026-12 確認：すべて税込）。
+ * 確認が必要な事項があるときは priceNoteNeedsCheck に内容を書くと「要確認」が表示されます。
  */
-export const priceNote = '※ 表示価格が税込か税別かは確認中です。';
-export const priceNoteNeedsCheck = 'メニュー価格が税込か税別か確認';
+export const priceNote = '※ 表示価格はすべて税込です。';
+export const priceNoteNeedsCheck = '';
 
 /**
  * すべてのメニューページの下部に表示する注記。

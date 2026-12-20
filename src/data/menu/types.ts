@@ -64,4 +64,6 @@ export type MealInfo = {
   /** トップページの入口カードの写真（src/assets/images/ からのパス）。4:3 で表示します */
   cardImage?: string;
   cardImageAlt?: string;
+  /** 入口カードの写真に重ねる小さな注記（日替わり料理の写真であることを示す場合など）。空なら表示しません */
+  cardImageNote?: string;
 };

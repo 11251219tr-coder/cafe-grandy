@@ -2,15 +2,19 @@
 import Section from '@/components/Section.astro';
 import SectionHeading from '@/components/SectionHeading.astro';
 import { shop, site, social } from '@/config/site';
+import { news } from '@/data/news';
 
 const hours = [
   { label: 'ランチ', value: shop.hours.lunch },
   { label: 'ディナー', value: shop.hours.dinner },
 ];
 const instagram = social.find((s) => s.label === 'Instagram' && s.href);
+
+// お知らせ欄（白）がないときは、直前の「おすすめ」（アイボリー）と色が続かないよう白にする
+const tone = news.length > 0 ? 'ivory' : 'white';
 ---
 
-<Section id="access" tone="ivory">
+<Section id="access" tone={tone}>
   <div class="access">
     <div class="access__info" data-reveal>
       <SectionHeading en="Access" ja="店舗情報" />

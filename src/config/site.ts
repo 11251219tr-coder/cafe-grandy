@@ -1,3 +1,5 @@
+import { news } from '@/data/news';
+
 /**
  * サイト全体の設定。
  * 店名・ナビゲーション・店舗情報などはこのファイルだけを編集すれば全ページに反映されます。
@@ -46,13 +48,18 @@ export type NavItem = {
  * グローバルナビゲーション（ヘッダー・スマホメニュー・フッター共通）。
  * `/lunch/` のようなページURL、または `/#news` のようなトップページ内の位置を指定します。
  */
-export const navigation: NavItem[] = [
+const navigationItems: NavItem[] = [
   { label: 'お店について', en: 'About', href: '/#about' },
   { label: 'ランチ', en: 'Lunch', href: '/lunch/' },
   { label: 'ディナー', en: 'Dinner', href: '/dinner/' },
   { label: 'お知らせ', en: 'News', href: '/#news' },
   { label: '店舗情報', en: 'Access', href: '/#access' },
 ];
+
+/** お知らせが1件もないときは「お知らせ」を表示しません（src/data/news.ts） */
+export const navigation = navigationItems.filter(
+  (item) => item.href !== '/#news' || news.length > 0,
+);
 
 /** 店舗情報（2026-12 確定）。席数など空文字の項目は表示されません。 */
 const postalCode = '〒494-0003';

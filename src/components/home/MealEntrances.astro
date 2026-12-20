@@ -39,6 +39,7 @@ const meals = [
             sizes="(min-width: 48rem) 50vw, 100vw"
             label={meal.en}
           />
+          {meal.cardImageNote && <p class="meal-card__note">{meal.cardImageNote}</p>}
           <div class="meal-card__body">
             <p class="meal-card__en">{meal.en.toUpperCase()}</p>
             <p class="meal-card__ja">{meal.label}</p>
@@ -76,8 +77,22 @@ const meals = [
   }
 
   .meal-card {
+    position: relative;
     display: grid;
     color: var(--color-text);
+  }
+
+  /* 写真の左上に重ねる注記（日替わり料理の写真など）。カードの高さは変えない */
+  .meal-card__note {
+    position: absolute;
+    top: var(--space-xs);
+    left: 0;
+    z-index: 1;
+    padding: 0.35em 0.9em;
+    font-size: var(--text-xs);
+    letter-spacing: 0.06em;
+    color: var(--color-heading);
+    background: rgb(255 255 255 / 0.9);
   }
 
   /* スマホでは写真を画面幅いっぱいに */

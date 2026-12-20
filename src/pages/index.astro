@@ -10,6 +10,7 @@ import Concept from '@/components/home/Concept.astro';
 import MealEntrances from '@/components/home/MealEntrances.astro';
 import MenuHighlights from '@/components/home/MenuHighlights.astro';
 import News from '@/components/home/News.astro';
+import { news } from '@/data/news';
 import Access from '@/components/home/Access.astro';
 ---
 
@@ -18,6 +19,6 @@ import Access from '@/components/home/Access.astro';
   <Concept />
   <MealEntrances />
   <MenuHighlights />
-  <News />
+  {news.length > 0 && <News />}
   <Access />
 </BaseLayout>
