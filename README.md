@@ -22,7 +22,7 @@
 ## フォルダ構成
 
 ```
-public/                  そのまま配信するファイル（favicon, robots.txt）
+public/                  そのまま配信するファイル（favicon, OGP画像など）
 src/
 ├── config/site.ts       店名・ナビゲーション・店舗情報・SNS（ここを編集すると全ページに反映）
 ├── data/
@@ -142,8 +142,28 @@ import dish01 from '@/assets/images/dish-01.jpg';
 
 ## 公開について
 
-まだ正式公開の設定はしていません。`public/robots.txt` で検索エンジンへの登録も止めています。
-公開時には `astro.config.mjs` の `site`（必要に応じて `base`）と `robots.txt` を更新します。
+### 正式公開（Cloudflare Pages）
+
+正式公開先は `https://cafe-grandy.pages.dev`（Cloudflare Pages・無料プラン）、本番ブランチは `main` です。
+
+- 公開URLは `astro.config.mjs` の `PRODUCTION_URL` で設定しています。canonical・og:url・og:image・
+  構造化データ（url・image）・`sitemap-index.xml`・`robots.txt` は、ここから自動で作られます。
+- `robots.txt` は `src/pages/robots.txt.ts` が公開先に合わせて生成します（正式公開: すべて許可＋Sitemap）。
+- 通常の `npm run build` が正式公開用のビルドです。環境変数は不要です。
+
+Cloudflare Pages のプロジェクト設定（Workers & Pages → Create → Pages → Connect to Git）:
+
+| 項目 | 値 |
+|---|---|
+| Project name | `cafe-grandy`（`.pages.dev` のURLになります。使用済みだと末尾に文字が付くので確認） |
+| Production branch | `main` |
+| Framework preset | Astro |
+| Build command | `npm run build` |
+| Build output directory | `dist` |
+| Node.js | `.nvmrc`（22）が使われます。環境変数は設定しません |
+
+`main` 以外のブランチは、Cloudflare の確認用URL（`<ブランチ名>.cafe-grandy.pages.dev`）に公開され、
+Cloudflare が自動で noindex を付けます（そのビルドの canonical は正式URLを指します）。
 
 ### 確認用サイト（GitHub Pages・一時的）
 
@@ -151,9 +171,12 @@ import dish01 from '@/assets/images/dish-01.jpg';
 サイトをビルドして `https://11251219tr-coder.github.io/cafe-grandy/` に公開します。
 
 - ベースパス `/cafe-grandy` を付けてビルドします（環境変数 `PAGES_BASE`）。サイト内リンクは `src/lib/url.ts` の `withBase()` で付けています。
+- 公開先のURLを `https://<アカウント名>.github.io` にしてビルドします（環境変数 `SITE_URL`）。
+  canonical・OGP・構造化データのURLは確認用サイトのものになり、正式公開のURLとは混ざりません。
 - 全ページに `<meta name="robots" content="noindex, nofollow">` を付けます（環境変数 `PREVIEW_NOINDEX`）。
   GitHub Pages のプロジェクトページでは `robots.txt` が効かないため、こちらで検索エンジンへの登録を防ぎます。
-- 通常の `npm run build`（正式公開用）は、どちらの環境変数も使わないので従来どおりの出力です。
+  あわせて `robots.txt` は全体を拒否する内容になり、`sitemap.xml` は作りません。
+- 通常の `npm run build`（正式公開用）は、これらの環境変数を使いません。
 
 初回だけ、リポジトリの設定が必要です。
 

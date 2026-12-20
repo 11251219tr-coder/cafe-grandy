@@ -36,14 +36,15 @@ interface Props {
 const {
   title,
   description = site.description,
-  // SNS共有用の画像（実物の定食写真・1200×630）。og:image は公開URL（site）を設定すると出力されます
+  // SNS共有用の画像（実物の定食写真・1200×630）。公開先のURL（astro.config.mjs の site）から絶対URLにします
   ogImage = '/og-image.jpg',
   noindex = false,
   structuredData,
 } = Astro.props;
 
 const pageTitle = title ? `${title} | ${site.name}` : `${site.name} | ${site.tagline}`;
-const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
+// 正規URL（公開先ごとに astro.config.mjs の site・base から作成）。404 など noindex のページには付けない
+const canonical = Astro.site && !noindex ? new URL(Astro.url.pathname, Astro.site).href : undefined;
 const ogImageUrl = ogImage && Astro.site ? new URL(withBase(ogImage), Astro.site).href : undefined;
 
 // 確認用サイト（GitHub Pages）のビルドでは、全ページを検索エンジンに登録させない。
@@ -67,7 +68,7 @@ const robots = previewNoindex ? 'noindex, nofollow' : noindex ? 'noindex' : unde
     <link rel="apple-touch-icon" href={withBase('/apple-touch-icon.png')} />
 
     <!-- OGP（SNSで共有されたときの表示） -->
-    <meta property="og:type" content={title ? 'article' : 'website'} />
+    <meta property="og:type" content="website" />
     <meta property="og:site_name" content={site.name} />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />

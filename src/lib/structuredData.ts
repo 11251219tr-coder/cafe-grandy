@@ -2,9 +2,17 @@
  * 検索エンジン向けの構造化データ（schema.org の Restaurant）。
  * 内容は src/config/site.ts の店舗情報から作るので、画面の表示と常に一致します。
  *
- * 公開URLが決まったら、url・image（お店の写真の絶対URL）・menu などを追加できます。
+ * url・image は公開先のURL（astro.config.mjs の site・base）から作るので、
+ * 正式公開（Cloudflare Pages）と確認用サイト（GitHub Pages）でそれぞれ正しいURLになります。
  */
 import { shop, site, social } from '@/config/site';
+import { withBase } from '@/lib/url';
+
+/** サイト内のパス（'/og-image.jpg' など）を、公開先の絶対URLにする */
+function absoluteUrl(path: string): string | undefined {
+  const origin = import.meta.env.SITE;
+  return origin ? new URL(withBase(path), origin).href : undefined;
+}
 
 const DAYS: Record<string, string> = {
   月: 'Monday',
@@ -49,6 +57,9 @@ export function restaurantJsonLd() {
     '@type': 'Restaurant',
     name: site.name,
     alternateName: site.nameJa,
+    url: absoluteUrl('/'),
+    // SNS共有用と同じ実物の定食写真（public/og-image.jpg）
+    image: absoluteUrl('/og-image.jpg'),
     description: site.description,
     telephone: shop.tel,
     address: {
