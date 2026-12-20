@@ -2,23 +2,33 @@
 /**
  * おすすめ料理。
  * src/data/menu/lunch.ts・dinner.ts で `recommended: true` を付けた料理を表示します（最大6件）。
- * 1件もない間は、写真の仮枠を表示します。
+ * 各料理は、ランチ／ディナーページのその料理の位置へリンクします。
+ *
+ * - 写真のある料理が含まれる場合: 写真付きカード
+ * - 写真がない間: 「料理名 …… 価格」の一覧
  */
-import Photo from '@/components/Photo.astro';
 import Section from '@/components/Section.astro';
 import SectionHeading from '@/components/SectionHeading.astro';
-import MenuCard from '@/components/menu/MenuCard.astro';
+import Photo from '@/components/Photo.astro';
 import { dinnerCategories } from '@/data/menu/dinner';
 import { lunchItems } from '@/data/menu/lunch';
+import type { MenuItem } from '@/data/menu/types';
+import { formatPrice } from '@/lib/format';
+import { getImage } from '@/lib/images';
 
-const recommended = [
-  ...lunchItems.filter((item) => item.recommended).map((item) => ({ item, kicker: 'Lunch' })),
+type Entry = { item: MenuItem; meal: 'Lunch' | 'Dinner'; href: string };
+
+const recommended: Entry[] = [
+  ...lunchItems
+    .filter((item) => item.recommended)
+    .map((item) => ({ item, meal: 'Lunch' as const, href: `/lunch/#${item.id}` })),
   ...dinnerCategories.flatMap((c) =>
-    c.items.filter((item) => item.recommended).map((item) => ({ item, kicker: 'Dinner' })),
+    c.items
+      .filter((item) => item.recommended)
+      .map((item) => ({ item, meal: 'Dinner' as const, href: `/dinner/#${item.id}` })),
   ),
 ].slice(0, 6);
 
-// 写真付きのカードがあるときだけ、中央のカードを下げてリズムをつけます
 const hasPhotos = recommended.some(({ item }) => item.image);
 ---
 
@@ -26,51 +36,201 @@ const hasPhotos = recommended.some(({ item }) => item.image);
   <SectionHeading en="Recommended" ja="おすすめ料理" align="center" />
 
   {
-    recommended.length > 0 ? (
-      <div class:list={['rec-grid', { 'is-staggered': hasPhotos }]}>
-        {recommended.map(({ item, kicker }, i) => (
-          <div class="rec-grid__item" data-reveal style={`transition-delay: ${(i % 3) * 0.12}s`}>
-            <MenuCard item={item} kicker={kicker} ratio="4 / 5" />
-          </div>
-        ))}
-      </div>
-    ) : (
-      <>
-        <div class="rec-grid is-staggered">
-          {[1, 2, 3].map((n, i) => (
-            <div class="rec-grid__item" data-reveal style={`transition-delay: ${i * 0.12}s`}>
+    recommended.length === 0 && <p class="rec-empty">おすすめ料理は準備中です。</p>
+  }
+
+  {
+    recommended.length > 0 && hasPhotos && (
+      <ul role="list" class="rec-grid">
+        {recommended.map(({ item, meal, href }, i) => (
+          <li class="rec-grid__item" data-reveal style={`transition-delay: ${(i % 3) * 0.12}s`}>
+            <a href={href} class="rec-card">
               <Photo
-                alt="おすすめ料理の写真（準備中）"
+                src={getImage(item.image)}
+                alt={item.imageAlt ?? item.name}
                 ratio="4 / 5"
                 sizes="(min-width: 48rem) 33vw, 100vw"
-                label={`Recommended ${n}`}
+                label="Photo"
               />
-            </div>
-          ))}
-        </div>
-        <p class="rec-empty">
-          おすすめ料理は準備中です。
-        </p>
-      </>
+              <span class="rec-card__meal">{meal}</span>
+              <span class="rec-card__line">
+                <span class="rec-card__name">{item.name}</span>
+                <span class="rec-card__price">{formatPrice(item)}</span>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    )
+  }
+
+  {
+    recommended.length > 0 && !hasPhotos && (
+      <ul role="list" class="rec-list" data-reveal>
+        {recommended.map(({ item, meal, href }) => (
+          <li>
+            <a href={href} class="rec-list__link">
+              <span class="rec-list__meal">{meal}</span>
+              <span class="rec-list__name">{item.name}</span>
+              <span class="rec-list__leader" aria-hidden="true" />
+              <span class="rec-list__price">{formatPrice(item)}</span>
+              <span class="rec-list__arrow" aria-hidden="true" />
+            </a>
+          </li>
+        ))}
+      </ul>
     )
   }
 </Section>
 
 <style>
-  .rec-grid {
-    display: grid;
-    gap: var(--space-xl);
-  }
-
   .rec-empty {
-    margin-top: var(--space-lg);
     font-size: var(--text-sm);
     text-align: center;
     color: var(--color-muted);
   }
 
+  /* ---- 写真がない間: 一覧 ---- */
+  .rec-list {
+    max-width: var(--container-narrow);
+    margin-inline: auto;
+    border-top: 1px solid var(--color-line);
+  }
+
+  .rec-list__link {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    grid-template-areas:
+      'meal meal meal'
+      'name price arrow';
+    align-items: baseline;
+    gap: var(--space-2xs) var(--space-sm);
+    min-height: var(--tap-size);
+    padding-block: var(--space-md);
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  .rec-list__meal {
+    grid-area: meal;
+    font-family: var(--font-en);
+    font-style: italic;
+    letter-spacing: var(--tracking-wide);
+    color: var(--color-accent);
+  }
+
+  .rec-list__name {
+    grid-area: name;
+    font-family: var(--font-serif);
+    font-size: var(--text-lg);
+    color: var(--color-heading);
+    transition: color var(--duration) var(--ease);
+  }
+
+  .rec-list__leader {
+    display: none;
+  }
+
+  .rec-list__price {
+    grid-area: price;
+    font-family: var(--font-en);
+    font-size: var(--text-lg);
+    letter-spacing: 0.04em;
+    color: var(--color-heading);
+    white-space: nowrap;
+  }
+
+  .rec-list__arrow {
+    grid-area: arrow;
+    position: relative;
+    align-self: center;
+    width: 1.5rem;
+    height: 1px;
+    background: var(--color-gray-700);
+    transition: transform var(--duration) var(--ease);
+  }
+
+  .rec-list__arrow::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    top: 0;
+    width: 6px;
+    height: 1px;
+    background: var(--color-gray-700);
+    transform-origin: right;
+    transform: rotate(35deg);
+  }
+
+  .rec-list__link:hover .rec-list__name {
+    color: var(--color-accent);
+  }
+
+  .rec-list__link:hover .rec-list__arrow {
+    transform: translateX(4px);
+  }
+
   @media (min-width: 48rem) {
-    /* 件数が3の倍数でなくても中央にそろえる */
+    /* PC・タブレット: 1行に 分類・料理名 …… 価格 → */
+    .rec-list__link {
+      grid-template-columns: 5rem auto 1fr auto auto;
+      grid-template-areas: 'meal name leader price arrow';
+      gap: var(--space-md);
+    }
+
+    .rec-list__leader {
+      display: block;
+      grid-area: leader;
+      align-self: center;
+      border-bottom: 1px dotted var(--color-gray-300);
+    }
+  }
+
+  /* ---- 写真がある場合: カード ---- */
+  .rec-grid {
+    display: grid;
+    gap: var(--space-xl);
+  }
+
+  .rec-card {
+    display: grid;
+    gap: var(--space-2xs);
+  }
+
+  .rec-card__meal {
+    margin-top: var(--space-sm);
+    font-family: var(--font-en);
+    font-style: italic;
+    letter-spacing: var(--tracking-wide);
+    color: var(--color-accent);
+  }
+
+  .rec-card__line {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--space-2xs) var(--space-md);
+  }
+
+  .rec-card__name {
+    font-family: var(--font-serif);
+    font-size: var(--text-lg);
+    color: var(--color-heading);
+  }
+
+  .rec-card__price {
+    margin-left: auto;
+    font-family: var(--font-en);
+    font-size: var(--text-lg);
+    color: var(--color-heading);
+    white-space: nowrap;
+  }
+
+  .rec-card:hover .rec-card__name {
+    color: var(--color-accent);
+  }
+
+  @media (min-width: 48rem) {
     .rec-grid {
       display: flex;
       flex-wrap: wrap;
@@ -82,7 +242,7 @@ const hasPhotos = recommended.some(({ item }) => item.image);
       flex: 0 1 calc((100% - var(--space-lg) * 2) / 3);
     }
 
-    .rec-grid.is-staggered .rec-grid__item:nth-child(3n + 2) {
+    .rec-grid__item:nth-child(3n + 2) {
       margin-top: var(--space-xl);
     }
   }

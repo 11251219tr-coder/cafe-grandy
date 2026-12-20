@@ -28,7 +28,7 @@ const hasPhoto = Boolean(item.image);
 const image = getImage(item.image);
 ---
 
-<article class:list={['menu-card', { 'is-text': !hasPhoto }]}>
+<article class:list={['menu-card', { 'is-text': !hasPhoto }]} id={item.id}>
   {
     hasPhoto && (
       <Photo src={image} alt={item.imageAlt ?? item.name} ratio={ratio} sizes={sizes} label="Photo" />
@@ -56,6 +56,16 @@ const image = getImage(item.image);
   .menu-card {
     display: grid;
     align-content: start;
+    scroll-margin-top: calc(var(--header-height) + var(--space-lg));
+    transition:
+      background-color 0.6s var(--ease),
+      border-color 0.6s var(--ease);
+  }
+
+  /* おすすめ料理からリンクで来た料理をうっすら強調 */
+  .menu-card.is-text:target {
+    background: var(--color-beige-100);
+    border-color: var(--color-beige-400);
   }
 
   .menu-card__body {

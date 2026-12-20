@@ -34,20 +34,21 @@ const taglineParts = site.tagline.split(/(?<=、)/);
 </section>
 
 <style>
+  /* スマホ: 文字を詰めて、開いた直後にメイン写真が半分以上見えるように */
   .hero {
-    padding-block: var(--space-md) var(--space-section);
+    padding-block: var(--space-sm) var(--space-section);
   }
 
   .hero__inner {
     display: grid;
-    gap: var(--space-xl);
+    gap: var(--space-md);
   }
 
   .hero__text {
     display: grid;
     align-content: center;
-    gap: var(--space-md);
-    padding-top: var(--space-lg);
+    gap: var(--space-sm);
+    padding-top: var(--space-xs);
   }
 
   .hero__en {
@@ -60,13 +61,14 @@ const taglineParts = site.tagline.split(/(?<=、)/);
 
   .hero__title {
     display: grid;
-    gap: var(--space-md);
+    gap: var(--space-sm);
     font-weight: 400;
   }
 
+  /* ヘッダーのロゴと重複して見えないよう、PCでも控えめなサイズに */
   .hero__name {
     font-family: var(--font-en);
-    font-size: var(--text-display);
+    font-size: clamp(2.5rem, 1.6rem + 3.2vw, 4.25rem);
     font-weight: 400;
     line-height: 1;
     letter-spacing: 0.02em;
@@ -103,7 +105,12 @@ const taglineParts = site.tagline.split(/(?<=、)/);
       gap: var(--space-xl);
     }
 
+    .hero__title {
+      gap: var(--space-md);
+    }
+
     .hero__text {
+      gap: var(--space-md);
       padding-top: 0;
       grid-template-rows: 1fr auto auto 1fr;
     }

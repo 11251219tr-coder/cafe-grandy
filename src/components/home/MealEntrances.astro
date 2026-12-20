@@ -31,7 +31,7 @@ const meals = [
             class="meal-card__photo"
             src={getImage(meal.image)}
             alt={meal.imageAlt}
-            ratio="4 / 5"
+            ratio="4 / 3"
             sizes="(min-width: 48rem) 50vw, 100vw"
             label={meal.en}
           />
@@ -85,15 +85,12 @@ const meals = [
     transform: scale(1.04);
   }
 
+  /* 文字は写真の下に、写真と同じ幅でそろえる（白い枠を重ねない） */
   .meal-card__body {
-    position: relative;
     display: grid;
     justify-items: start;
     gap: var(--space-xs);
-    width: calc(100% - var(--space-lg));
-    margin-top: calc(var(--space-xl) * -1);
-    padding: var(--space-md) var(--space-md) var(--space-sm);
-    background: var(--color-white);
+    padding-top: var(--space-md);
   }
 
   .meal-card__en {
@@ -169,6 +166,7 @@ const meals = [
 
     .meal-card :global(.meal-card__photo) {
       margin-inline: 0;
+      aspect-ratio: 4 / 5;
     }
 
     /* ディナーを少し下げて、リズムをつける */
