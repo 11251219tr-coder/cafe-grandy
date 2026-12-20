@@ -8,7 +8,7 @@ import PageHeader from '@/components/PageHeader.astro';
 import Section from '@/components/Section.astro';
 import MenuCategorySection from '@/components/menu/MenuCategorySection.astro';
 import MenuFooter from '@/components/menu/MenuFooter.astro';
-import { dinnerCategories, dinnerInfo } from '@/data/menu/dinner';
+import { dinnerCategories, dinnerExtraNotes, dinnerInfo } from '@/data/menu/dinner';
 import { getImage } from '@/lib/images';
 ---
 
@@ -34,11 +34,35 @@ import { getImage } from '@/lib/images';
           </li>
         ))
       }
+      {
+        dinnerExtraNotes.length > 0 && (
+          <li>
+            <a href="#dinner-info" class="cat-nav__link" data-cat-link="dinner-info">
+              その他の料金
+            </a>
+          </li>
+        )
+      }
     </ul>
   </nav>
 
   <Section narrow class="dinner-menu">
     {dinnerCategories.map((category) => <MenuCategorySection category={category} />)}
+    {
+      dinnerExtraNotes.length > 0 && (
+        <section id="dinner-info" class="extra" aria-labelledby="dinner-info-title">
+          <h2 id="dinner-info-title" class="extra__title">
+            <span class="extra__en" aria-hidden="true">Information</span>
+            <span class="extra__ja">その他の料金・注記</span>
+          </h2>
+          <ul role="list" class="extra__list">
+            {dinnerExtraNotes.map((note) => (
+              <li>{note}</li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
     <MenuFooter other={{ href: '/lunch/', label: 'ランチメニューを見る' }} />
   </Section>
 </BaseLayout>
@@ -94,6 +118,41 @@ import { getImage } from '@/lib/images';
     background: var(--color-beige-100);
     border-color: var(--color-beige-400);
     color: var(--color-heading);
+  }
+
+  .extra {
+    margin-top: var(--space-xl);
+    padding: var(--space-md);
+    background: var(--color-ivory);
+    scroll-margin-top: calc(var(--header-height) + 4rem);
+  }
+
+  .extra__title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-2xs) var(--space-sm);
+    padding-bottom: var(--space-xs);
+    margin-bottom: var(--space-xs);
+    border-bottom: 1px solid var(--color-line);
+    font-weight: 400;
+  }
+
+  .extra__en {
+    font-family: var(--font-en);
+    font-size: var(--text-xl);
+  }
+
+  .extra__ja {
+    font-family: var(--font-sans);
+    font-size: var(--text-sm);
+    letter-spacing: var(--tracking-wide);
+    color: var(--color-muted);
+  }
+
+  .extra__list li {
+    padding-block: var(--space-xs);
+    font-size: var(--text-sm);
   }
 
   :global(.dinner-menu) {

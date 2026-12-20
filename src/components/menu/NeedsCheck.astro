@@ -1,7 +1,7 @@
 ---
 /**
  * 「要確認」マーク。資料の表記や価格に不明点がある項目に表示します。
- * 理由はマウスを重ねる／読み上げで確認できます。
+ * reason を渡すと、確認内容も小さく表示します（公開前にすべて解消してください）。
  */
 interface Props {
   reason?: string;
@@ -9,21 +9,31 @@ interface Props {
 const { reason } = Astro.props;
 ---
 
-<span class="needs-check" title={reason}>
-  要確認{reason && <span class="visually-hidden">：{reason}</span>}
+<span class="needs-check">
+  <span class="needs-check__badge">要確認</span>
+  {reason && <span class="needs-check__reason">{reason}</span>}
 </span>
 
 <style>
   .needs-check {
-    display: inline-block;
-    padding: 0 0.5em;
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25em 0.6em;
     font-size: var(--text-xs);
-    line-height: 1.8;
+    line-height: 1.6;
+  }
+
+  .needs-check__badge {
+    padding: 0 0.5em;
     letter-spacing: 0.05em;
     color: #8a5a3c;
     background: #f7ebe0;
     border: 1px dashed #c9a487;
     white-space: nowrap;
-    vertical-align: middle;
+  }
+
+  .needs-check__reason {
+    color: #8a5a3c;
   }
 </style>

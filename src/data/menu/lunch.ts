@@ -2,9 +2,8 @@
  * ランチメニュー。
  * ここを編集すると /lunch/ とトップページに反映されます。
  *
- * ⚠️ メニュー資料がまだ反映されていません。
- *    下の「（資料待ち）」の項目は、資料の内容に置き換えてください。
- *    資料にない料理や価格は追加しないでください。不明な点は needsCheck に書いて残します。
+ * 転記元: Cafe Grandy メニュー転記資料（2026-12 受領）
+ * 料理名・価格は資料の表記どおりです。勝手に表記を直さないでください。
  */
 import type { MealInfo, MenuItem } from './types';
 
@@ -12,40 +11,27 @@ export const lunchInfo: MealInfo = {
   en: 'Lunch',
   label: 'ランチ',
   hours: '要確認',
-  lead: '（資料待ち）ランチの紹介文が入ります。',
+  lead: '（要確認）ランチの紹介文が入ります。',
   image: undefined, // 例: 'menu/lunch-hero.jpg'
   imageAlt: 'ランチの料理写真',
 };
 
-/**
- * ランチサービスの説明（ライス・スープ・ドリンクの有無など）。
- * 1行ずつ配列に書きます。資料で確認できた内容だけを記載してください。
- */
-export const lunchServices: { title: string; text: string; needsCheck?: string }[] = [
-  {
-    title: '（資料待ち）ランチサービス',
-    text: 'ランチに付くもの・サービス内容をメニュー資料から記載します。',
-    needsCheck: 'メニュー資料の内容を反映してください',
-  },
+/** ランチサービスの内容（資料の表記どおり） */
+export const lunchServices: string[] = [
+  '定食には、ごはん・お味噌汁・サラダ小鉢が含まれます。',
+  'コーヒー・紅茶・ハーブティーはサービスカウンターでセルフサービス。',
+  'お1人様1杯。',
+  '店内利用分以外のお持ち帰りは不可。',
 ];
 
 export const lunchItems: MenuItem[] = [
-  {
-    id: 'lunch-pending-1',
-    name: '（資料待ち）ランチメニュー 1',
-    price: null,
-    needsCheck: 'メニュー資料の内容を反映してください',
-  },
-  {
-    id: 'lunch-pending-2',
-    name: '（資料待ち）ランチメニュー 2',
-    price: null,
-    needsCheck: 'メニュー資料の内容を反映してください',
-  },
-  {
-    id: 'lunch-pending-3',
-    name: '（資料待ち）ランチメニュー 3',
-    price: null,
-    needsCheck: 'メニュー資料の内容を反映してください',
-  },
+  { id: 'lunch-hamburg', name: 'ハンバーグ', price: 1600, recommended: true },
+  { id: 'lunch-shogayaki', name: '豚生姜焼き', price: 1300 },
+  { id: 'lunch-karaage', name: '鶏唐揚げ', price: 1300 },
+  { id: 'lunch-rosukatsu', name: 'ロースかつ', price: 1100 },
+  { id: 'lunch-hirekatsu', name: 'ヒレカツ', price: 1500 },
+  { id: 'lunch-menchikatsu', name: 'メンチカツ', price: 1100 },
+  { id: 'lunch-yakisaba', name: '焼鯖', price: 1500 },
+  { id: 'lunch-hokke', name: '焼ホッケ（半身）', price: 1300 },
+  { id: 'lunch-omurice', name: 'オムライス', price: 1000 },
 ];

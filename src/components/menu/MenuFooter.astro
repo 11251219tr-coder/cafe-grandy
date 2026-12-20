@@ -1,9 +1,10 @@
 ---
 /**
- * メニューページ下部: 注記と、もう一方のメニュー・トップページへの導線。
+ * メニューページ下部: 価格の注記と、もう一方のメニュー・トップページへの導線。
  */
 import Button from '@/components/Button.astro';
-import { menuNotes, priceNote } from '@/data/menu/common';
+import NeedsCheck from '@/components/menu/NeedsCheck.astro';
+import { menuNotes, priceNote, priceNoteNeedsCheck } from '@/data/menu/common';
 
 interface Props {
   other: { href: string; label: string };
@@ -13,7 +14,10 @@ const { other } = Astro.props;
 
 <div class="menu-footer">
   <ul role="list" class="menu-footer__notes">
-    <li>{priceNote}</li>
+    <li>
+      {priceNote}
+      {priceNoteNeedsCheck && <NeedsCheck reason={priceNoteNeedsCheck} />}
+    </li>
     {menuNotes.map((note) => <li>※ {note}</li>)}
   </ul>
   <div class="menu-footer__links">
@@ -30,9 +34,18 @@ const { other } = Astro.props;
   }
 
   .menu-footer__notes {
+    display: grid;
+    gap: var(--space-xs);
     font-size: var(--text-sm);
     color: var(--color-muted);
     line-height: 1.9;
+  }
+
+  .menu-footer__notes li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-xs);
   }
 
   .menu-footer__links {

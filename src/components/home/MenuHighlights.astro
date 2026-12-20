@@ -17,6 +17,9 @@ const recommended = [
     c.items.filter((item) => item.recommended).map((item) => ({ item, kicker: 'Dinner' })),
   ),
 ].slice(0, 6);
+
+// 写真付きのカードがあるときだけ、中央のカードを下げてリズムをつけます
+const hasPhotos = recommended.some(({ item }) => item.image);
 ---
 
 <Section id="recommend" tone="ivory">
@@ -24,7 +27,7 @@ const recommended = [
 
   {
     recommended.length > 0 ? (
-      <div class="rec-grid">
+      <div class:list={['rec-grid', { 'is-staggered': hasPhotos }]}>
         {recommended.map(({ item, kicker }, i) => (
           <div class="rec-grid__item" data-reveal style={`transition-delay: ${(i % 3) * 0.12}s`}>
             <MenuCard item={item} kicker={kicker} ratio="4 / 5" />
@@ -33,7 +36,7 @@ const recommended = [
       </div>
     ) : (
       <>
-        <div class="rec-grid">
+        <div class="rec-grid is-staggered">
           {[1, 2, 3].map((n, i) => (
             <div class="rec-grid__item" data-reveal style={`transition-delay: ${i * 0.12}s`}>
               <Photo
@@ -46,7 +49,7 @@ const recommended = [
           ))}
         </div>
         <p class="rec-empty">
-          おすすめ料理は、メニュー資料の反映後に表示されます（データで recommended を指定）。
+          おすすめ料理は準備中です。
         </p>
       </>
     )
@@ -79,7 +82,7 @@ const recommended = [
       flex: 0 1 calc((100% - var(--space-lg) * 2) / 3);
     }
 
-    .rec-grid__item:nth-child(3n + 2) {
+    .rec-grid.is-staggered .rec-grid__item:nth-child(3n + 2) {
       margin-top: var(--space-xl);
     }
   }

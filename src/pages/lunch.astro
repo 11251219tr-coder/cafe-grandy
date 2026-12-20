@@ -9,7 +9,6 @@ import Section from '@/components/Section.astro';
 import SectionHeading from '@/components/SectionHeading.astro';
 import MenuCard from '@/components/menu/MenuCard.astro';
 import MenuFooter from '@/components/menu/MenuFooter.astro';
-import NeedsCheck from '@/components/menu/NeedsCheck.astro';
 import { lunchInfo, lunchItems, lunchServices } from '@/data/menu/lunch';
 import { getImage } from '@/lib/images';
 ---
@@ -24,19 +23,11 @@ import { getImage } from '@/lib/images';
     imageAlt={lunchInfo.imageAlt}
   />
 
-  <Section tone="ivory" aria-labelledby="lunch-service">
+  <Section tone="ivory">
     <div class="service">
       <SectionHeading en="Lunch Service" ja="ランチサービスについて" />
       <ul role="list" class="service__list">
-        {
-          lunchServices.map((s) => (
-            <li class="service__item">
-              <h3 class="service__title">{s.title}</h3>
-              <p>{s.text}</p>
-              {s.needsCheck && <NeedsCheck reason={s.needsCheck} />}
-            </li>
-          ))
-        }
+        {lunchServices.map((text) => <li class="service__item">{text}</li>)}
       </ul>
     </div>
   </Section>
@@ -53,34 +44,43 @@ import { getImage } from '@/lib/images';
 <style>
   .service__list {
     display: grid;
-    gap: var(--space-md);
-  }
-
-  .service__item {
-    display: grid;
-    justify-items: start;
-    gap: var(--space-xs);
-    padding: var(--space-md);
+    padding: var(--space-xs) var(--space-md);
     background: var(--color-white);
   }
 
-  .service__title {
-    font-size: var(--text-lg);
+  .service__item {
+    position: relative;
+    padding: var(--space-sm) 0 var(--space-sm) 1.25em;
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  .service__item:last-child {
+    border-bottom: 0;
+  }
+
+  .service__item::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: calc(var(--space-sm) + 0.95em);
+    width: 0.5em;
+    height: 1px;
+    background: var(--color-beige-600);
   }
 
   .lunch-grid {
     display: grid;
-    gap: var(--space-xl);
+    gap: var(--space-sm);
   }
 
   @media (min-width: 48rem) {
     .service__list {
-      grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+      padding: var(--space-sm) var(--space-lg);
     }
 
     .lunch-grid {
       grid-template-columns: repeat(2, 1fr);
-      gap: var(--space-xl) var(--space-lg);
+      gap: var(--space-md);
     }
   }
 

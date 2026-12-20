@@ -1,10 +1,11 @@
 ---
 /**
  * 写真なしのメニュー1行（料理名 …… 価格）。
+ * 長い料理名は折り返し、価格は常に右端の最終行にそろえます。
  */
 import NeedsCheck from '@/components/menu/NeedsCheck.astro';
 import type { MenuItem } from '@/data/menu/types';
-import { formatPrice, isPriceUnknown } from '@/lib/format';
+import { formatPrice, isPriceLabel, isPriceUnknown } from '@/lib/format';
 
 interface Props {
   item: MenuItem;
@@ -16,7 +17,12 @@ const { item } = Astro.props;
   <div class="menu-row__line">
     <span class="menu-row__name">{item.name}</span>
     <span class="menu-row__leader" aria-hidden="true"></span>
-    <span class:list={['menu-row__price', { 'is-unknown': isPriceUnknown(item) }]}>
+    <span
+      class:list={[
+        'menu-row__price',
+        { 'is-unknown': isPriceUnknown(item), 'is-label': isPriceLabel(item) },
+      ]}
+    >
       {formatPrice(item)}
     </span>
   </div>
@@ -35,25 +41,29 @@ const { item } = Astro.props;
 
   .menu-row__line {
     display: flex;
+    flex-wrap: wrap;
     align-items: last baseline;
-    gap: var(--space-xs);
+    gap: var(--space-2xs) var(--space-xs);
     width: 100%;
   }
 
   .menu-row__name {
+    flex: 0 1 auto;
+    min-width: 0;
     font-family: var(--font-serif);
     color: var(--color-heading);
     line-height: 1.7;
   }
 
   .menu-row__leader {
-    flex: 1;
+    flex: 1 1 1.5rem;
     min-width: 1.5rem;
     border-bottom: 1px dotted var(--color-gray-300);
     transform: translateY(-0.3em);
   }
 
   .menu-row__price {
+    flex: 0 0 auto;
     font-family: var(--font-en);
     font-size: var(--text-lg);
     letter-spacing: 0.04em;
@@ -61,9 +71,19 @@ const { item } = Astro.props;
     white-space: nowrap;
   }
 
+  /*
+   * 「本日のおすすめに記載」など文字の価格は途中で改行せず、
+   * 1行に収まらないときは料理名の下の行（右寄せ）に回します。
+   */
+  .menu-row__price.is-label,
   .menu-row__price.is-unknown {
+    margin-left: auto;
     font-family: var(--font-sans);
     font-size: var(--text-sm);
+    letter-spacing: 0.02em;
+  }
+
+  .menu-row__price.is-unknown {
     color: var(--color-muted);
   }
 

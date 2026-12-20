@@ -1,11 +1,13 @@
 ---
 /**
- * 写真付きのメニューカード（ランチ・ディナーの写真付き料理、おすすめ料理で使用）。
+ * メニューカード（ランチ、ディナーの写真付き料理、おすすめ料理で使用）。
+ * 写真（image）が設定された料理は写真付き、設定のない料理は文字だけのカードになります。
+ * 写真のない料理に仮画像は表示しません。
  */
 import Photo from '@/components/Photo.astro';
 import NeedsCheck from '@/components/menu/NeedsCheck.astro';
 import type { MenuItem } from '@/data/menu/types';
-import { formatPrice, isPriceUnknown } from '@/lib/format';
+import { formatPrice, isPriceLabel, isPriceUnknown } from '@/lib/format';
 import { getImage } from '@/lib/images';
 
 interface Props {
@@ -22,16 +24,26 @@ const {
   ratio = '4 / 3',
   sizes = '(min-width: 64rem) 33vw, (min-width: 48rem) 50vw, 100vw',
 } = Astro.props;
+const hasPhoto = Boolean(item.image);
 const image = getImage(item.image);
 ---
 
-<article class="menu-card">
-  <Photo src={image} alt={item.imageAlt ?? item.name} ratio={ratio} sizes={sizes} label="Photo" />
+<article class:list={['menu-card', { 'is-text': !hasPhoto }]}>
+  {
+    hasPhoto && (
+      <Photo src={image} alt={item.imageAlt ?? item.name} ratio={ratio} sizes={sizes} label="Photo" />
+    )
+  }
   <div class="menu-card__body">
     {kicker && <p class="menu-card__kicker">{kicker}</p>}
     <div class="menu-card__head">
       <h3 class="menu-card__name">{item.name}</h3>
-      <p class:list={['menu-card__price', { 'is-unknown': isPriceUnknown(item) }]}>
+      <p
+        class:list={[
+          'menu-card__price',
+          { 'is-unknown': isPriceUnknown(item), 'is-label': isPriceLabel(item) },
+        ]}
+      >
         {formatPrice(item)}
       </p>
     </div>
@@ -53,6 +65,17 @@ const image = getImage(item.image);
     padding-top: var(--space-md);
   }
 
+  /* 写真なしのカード */
+  .menu-card.is-text {
+    height: 100%;
+    background: var(--color-white);
+    border: 1px solid var(--color-line);
+  }
+
+  .menu-card.is-text .menu-card__body {
+    padding: var(--space-md);
+  }
+
   .menu-card__kicker {
     font-family: var(--font-en);
     font-style: italic;
@@ -65,15 +88,17 @@ const image = getImage(item.image);
     flex-wrap: wrap;
     align-items: baseline;
     justify-content: space-between;
-    gap: var(--space-2xs) var(--space-sm);
+    gap: var(--space-2xs) var(--space-md);
     width: 100%;
   }
 
   .menu-card__name {
+    min-width: 0;
     font-size: var(--text-lg);
   }
 
   .menu-card__price {
+    margin-left: auto;
     font-family: var(--font-en);
     font-size: var(--text-lg);
     letter-spacing: 0.04em;
@@ -81,9 +106,15 @@ const image = getImage(item.image);
     white-space: nowrap;
   }
 
+  .menu-card__price.is-label,
   .menu-card__price.is-unknown {
     font-family: var(--font-sans);
     font-size: var(--text-sm);
+    white-space: normal;
+    text-align: right;
+  }
+
+  .menu-card__price.is-unknown {
     color: var(--color-muted);
   }
 
