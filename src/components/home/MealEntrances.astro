@@ -3,11 +3,15 @@
  * トップページの LUNCH / DINNER 入口。
  * 写真を大きく使ったカードで、それぞれのメニューページへ移動します。
  * 文言・写真は src/data/menu/lunch.ts と dinner.ts の lunchInfo / dinnerInfo で編集します。
+ * （見出しは cardHeading、本文は cardText）
  */
 import Photo from '@/components/Photo.astro';
 import { dinnerInfo } from '@/data/menu/dinner';
 import { lunchInfo } from '@/data/menu/lunch';
 import { getImage } from '@/lib/images';
+
+/** 見出しを「、」の後ろで区切り、語の途中で改行されないようにする */
+const toPhrases = (text: string) => text.split(/(?<=、)/);
 
 const meals = [
   { ...lunchInfo, href: '/lunch/' },
@@ -38,7 +42,14 @@ const meals = [
           <div class="meal-card__body">
             <p class="meal-card__en">{meal.en.toUpperCase()}</p>
             <p class="meal-card__ja">{meal.label}</p>
-            <p class="meal-card__lead">{meal.lead}</p>
+            <div class="meal-card__intro">
+              <p class="meal-card__heading">
+                {toPhrases(meal.cardHeading).map((phrase) => (
+                  <span class="meal-card__phrase">{phrase}</span>
+                ))}
+              </p>
+              <p class="meal-card__text">{meal.cardText}</p>
+            </div>
             <p class="meal-card__hours">
               <span>提供時間</span>
               {meal.hours}
@@ -107,10 +118,30 @@ const meals = [
     color: var(--color-muted);
   }
 
-  .meal-card__lead {
-    margin-top: var(--space-xs);
+  /* 見出しと本文の2段 */
+  .meal-card__intro {
+    display: grid;
+    gap: var(--space-xs);
+    margin-block: var(--space-xs) var(--space-2xs);
+  }
+
+  .meal-card__heading {
     font-family: var(--font-serif);
+    font-size: var(--text-lg);
+    line-height: var(--leading-tight);
+    letter-spacing: 0.04em;
     color: var(--color-heading);
+  }
+
+  .meal-card__phrase {
+    display: inline-block;
+  }
+
+  .meal-card__text {
+    font-size: var(--text-sm);
+    line-height: 1.9;
+    color: var(--color-text);
+    word-break: auto-phrase;
   }
 
   .meal-card__hours {
@@ -161,6 +192,7 @@ const meals = [
   @media (min-width: 48rem) {
     .meals__grid {
       grid-template-columns: 1fr 1fr;
+      align-items: start; /* ずらしたディナーに引っぱられてランチ側の余白が広がらないように */
       gap: var(--space-lg);
     }
 
@@ -169,9 +201,20 @@ const meals = [
       aspect-ratio: 4 / 5;
     }
 
+    /* タブレット〜小さめのPCは本文が2〜3行になるため、3行分を確保して左右の高さをそろえる */
+    .meal-card__text {
+      min-block-size: 3lh;
+    }
+
     /* ディナーを少し下げて、リズムをつける */
     .meal-card:nth-child(2) {
       margin-top: var(--space-xl);
+    }
+  }
+
+  @media (min-width: 80rem) {
+    .meal-card__text {
+      min-block-size: 0;
     }
   }
 </style>

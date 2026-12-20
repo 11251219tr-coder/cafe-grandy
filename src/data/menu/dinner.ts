@@ -18,6 +18,9 @@ export const dinnerInfo: MealInfo = {
   label: 'ディナー',
   hours: '要確認',
   lead: '（要確認）ディナーの紹介文が入ります。',
+  cardHeading: '北海道の魚と、お酒で楽しむ夜を。',
+  cardText:
+    '北海道直送の魚料理をはじめ、焼き物・揚げ物・おつまみなど居酒屋メニューを豊富にご用意。ビールや日本酒、ワインとご一緒にどうぞ。',
   image: undefined, // 例: 'menu/dinner-hero.jpg'
   imageAlt: 'ディナーの料理写真',
 };

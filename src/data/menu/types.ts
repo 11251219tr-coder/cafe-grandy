@@ -47,8 +47,12 @@ export type MealInfo = {
   label: string;
   /** 提供時間。未確定なら「要確認」 */
   hours: string;
-  /** トップページの入口カードと、ページ冒頭に表示する短い紹介文 */
+  /** ランチ・ディナーページの冒頭に表示する短い紹介文 */
   lead: string;
+  /** トップページの入口カードの見出し。「、」の後ろで改行できます */
+  cardHeading: string;
+  /** トップページの入口カードの本文 */
+  cardText: string;
   /** 入口カード・ページ冒頭の写真（src/assets/images/ からのパス） */
   image?: string;
   imageAlt: string;

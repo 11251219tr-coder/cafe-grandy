@@ -12,6 +12,9 @@ export const lunchInfo: MealInfo = {
   label: 'ランチ',
   hours: '要確認',
   lead: '（要確認）ランチの紹介文が入ります。',
+  cardHeading: 'しっかり食べたい日の、定食ランチ。',
+  cardText:
+    'ハンバーグや鶏唐揚げ、焼魚などの定食を中心にご用意。ごはん・お味噌汁・サラダ小鉢付きで、気軽にお楽しみいただけます。',
   image: undefined, // 例: 'menu/lunch-hero.jpg'
   imageAlt: 'ランチの料理写真',
 };
