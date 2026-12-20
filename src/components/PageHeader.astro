@@ -17,6 +17,11 @@ interface Props {
 }
 
 const { en, ja, lead, meta = [], image, imageAlt = '' } = Astro.props;
+
+// 紹介文は「。」ごとに行を分け、さらに「、」の後ろで折り返せるようにします
+const leadSentences = (lead?.split(/(?<=。)/).filter(Boolean) ?? []).map((sentence) =>
+  sentence.split(/(?<=、)/),
+);
 ---
 
 <div class="page-header">
@@ -34,7 +39,19 @@ const { en, ja, lead, meta = [], image, imageAlt = '' } = Astro.props;
           <span class="page-header__en">{en}</span>
           <span class="page-header__ja">{ja}</span>
         </h1>
-        {lead && <p class="page-header__lead">{lead}</p>}
+        {
+          leadSentences.length > 0 && (
+            <p class="page-header__lead">
+              {leadSentences.map((phrases) => (
+                <span class="page-header__sentence">
+                  {phrases.map((phrase) => (
+                    <span class="page-header__phrase">{phrase}</span>
+                  ))}
+                </span>
+              ))}
+            </p>
+          )
+        }
         {
           meta.length > 0 && (
             <dl class="page-header__meta">
@@ -132,7 +149,18 @@ const { en, ja, lead, meta = [], image, imageAlt = '' } = Astro.props;
   .page-header__lead {
     font-family: var(--font-serif);
     font-size: var(--text-lg);
+    line-height: 1.9;
+    letter-spacing: 0.04em;
     color: var(--color-heading);
+    word-break: auto-phrase; /* 文の途中で折り返すときも、語の途中では切らない */
+  }
+
+  .page-header__sentence {
+    display: block;
+  }
+
+  .page-header__phrase {
+    display: inline-block;
   }
 
   .page-header__meta div {
