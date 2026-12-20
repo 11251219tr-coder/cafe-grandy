@@ -1,27 +1,31 @@
 ---
 import Section from '@/components/Section.astro';
 import SectionHeading from '@/components/SectionHeading.astro';
-import { shop, site } from '@/config/site';
+import { shop, site, social } from '@/config/site';
+import { news } from '@/data/news';
 
-const telHref = shop.tel ? `tel:${shop.tel.replace(/[^\d+]/g, '')}` : '';
-const mapSearchUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(shop.address)}`;
+const hours = [
+  { label: 'ランチ', value: shop.hours.lunch },
+  { label: 'ディナー', value: shop.hours.dinner },
+];
+const instagram = social.find((s) => s.label === 'Instagram' && s.href);
+
+// お知らせ欄（白）がないときは、直前の「おすすめ」（アイボリー）と色が続かないよう白にする
+const tone = news.length > 0 ? 'ivory' : 'white';
 ---
 
-<Section id="access" tone="ivory">
+<Section id="access" tone={tone}>
   <div class="access">
     <div class="access__info" data-reveal>
       <SectionHeading en="Access" ja="店舗情報" />
       <dl class="access__list">
         <div class="access__row">
-          <dt>店名</dt>
-          <dd>{site.name}</dd>
-        </div>
-        <div class="access__row">
           <dt>住所</dt>
           <dd>
+            <span class="access__postal">{shop.postalCode}</span>
             {shop.address}
             <br />
-            <a class="access__link" href={mapSearchUrl} target="_blank" rel="noopener noreferrer">
+            <a class="access__link" href={shop.mapUrl} target="_blank" rel="noopener noreferrer">
               地図アプリで開く
             </a>
           </dd>
@@ -30,7 +34,7 @@ const mapSearchUrl = `https://www.google.com/maps/search/?api=1&query=${encodeUR
           <dt>営業時間</dt>
           <dd>
             {
-              shop.hours.map((h) => (
+              hours.map((h) => (
                 <span class="access__hours">
                   <span class="access__hours-label">{h.label}</span>
                   {h.value}
@@ -48,8 +52,20 @@ const mapSearchUrl = `https://www.google.com/maps/search/?api=1&query=${encodeUR
             <div class="access__row">
               <dt>電話</dt>
               <dd>
-                <a class="access__link" href={telHref}>
+                <a class="access__link access__tel" href={shop.telHref}>
                   {shop.tel}
+                </a>
+              </dd>
+            </div>
+          )
+        }
+        {
+          instagram && (
+            <div class="access__row">
+              <dt>Instagram</dt>
+              <dd>
+                <a class="access__link" href={instagram.href} target="_blank" rel="noopener noreferrer">
+                  {instagram.handle ?? instagram.label}
                 </a>
               </dd>
             </div>
@@ -73,7 +89,8 @@ const mapSearchUrl = `https://www.google.com/maps/search/?api=1&query=${encodeUR
             src={shop.mapEmbedUrl}
             title={`${site.name}の地図`}
             loading="lazy"
-            referrerpolicy="no-referrer-when-downgrade"
+            referrerpolicy="strict-origin-when-cross-origin"
+            allowfullscreen
           />
         ) : (
           <div class="access__map-placeholder" role="img" aria-label="地図（準備中）">
@@ -110,6 +127,18 @@ const mapSearchUrl = `https://www.google.com/maps/search/?api=1&query=${encodeUR
 
   .access__row dd {
     margin: 0;
+  }
+
+  .access__postal {
+    display: block;
+    font-size: var(--text-sm);
+    color: var(--color-muted);
+  }
+
+  /* 電話番号は少し大きく、タップしやすく */
+  .access__tel {
+    font-size: var(--text-base);
+    letter-spacing: 0.04em;
   }
 
   .access__hours {
@@ -166,14 +195,28 @@ const mapSearchUrl = `https://www.google.com/maps/search/?api=1&query=${encodeUR
     }
   }
 
+  /*
+   * PC: 左に見出し＋店舗情報、右に地図。
+   * 地図の上端を店舗情報一覧の上の線にそろえるため、見出しと一覧の行を subgrid で共有する
+   */
   @media (min-width: 64rem) {
     .access {
       grid-template-columns: 1fr 1fr;
-      align-items: center;
-      gap: var(--space-xl);
+      grid-template-rows: auto auto;
+      align-items: start;
+      gap: 0 var(--space-xl);
+    }
+
+    .access__info {
+      grid-column: 1;
+      grid-row: 1 / span 2;
+      display: grid;
+      grid-template-rows: subgrid;
     }
 
     .access__map {
+      grid-column: 2;
+      grid-row: 2;
       aspect-ratio: 1 / 1;
     }
   }

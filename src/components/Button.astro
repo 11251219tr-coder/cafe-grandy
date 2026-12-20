@@ -2,7 +2,10 @@
 /**
  * リンクボタン。
  *   <Button href="/menu/">メニューを見る</Button>
+ * サイト内のリンク（/ で始まるもの）には、公開先のベースパスが自動で付きます。
  */
+import { withBase } from '@/lib/url';
+
 interface Props {
   href: string;
   variant?: 'line' | 'solid';
@@ -13,7 +16,7 @@ const { href, variant = 'line', external = false } = Astro.props;
 ---
 
 <a
-  href={href}
+  href={withBase(href)}
   class:list={['button', `button--${variant}`]}
   {...external ? { target: '_blank', rel: 'noopener noreferrer' } : {}}
 >
@@ -76,7 +79,9 @@ const { href, variant = 'line', external = false } = Astro.props;
     transform: rotate(35deg);
   }
 
-  .button:hover .button__arrow {
-    transform: translateX(4px);
+  @media (prefers-reduced-motion: no-preference) {
+    .button:hover .button__arrow {
+      transform: translateX(var(--arrow-shift));
+    }
   }
 </style>

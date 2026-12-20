@@ -1,0 +1,107 @@
+---
+/**
+ * 写真なしのメニュー1行（料理名 …… 価格）。
+ * 長い料理名は折り返し、価格は常に右端の最終行にそろえます。
+ */
+import NeedsCheck from '@/components/menu/NeedsCheck.astro';
+import type { MenuItem } from '@/data/menu/types';
+import { formatPrice, isPriceLabel, isPriceUnknown } from '@/lib/format';
+
+interface Props {
+  item: MenuItem;
+}
+const { item } = Astro.props;
+---
+
+<li class="menu-row" id={item.id}>
+  <div class="menu-row__line">
+    <span class="menu-row__name">{item.name}</span>
+    <span class="menu-row__leader" aria-hidden="true"></span>
+    <span
+      class:list={[
+        'menu-row__price',
+        { 'is-unknown': isPriceUnknown(item), 'is-label': isPriceLabel(item) },
+      ]}
+    >
+      {formatPrice(item)}
+    </span>
+  </div>
+  {item.description && <p class="menu-row__desc">{item.description}</p>}
+  {item.needsCheck && <NeedsCheck reason={item.needsCheck} />}
+</li>
+
+<style>
+  .menu-row {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-2xs);
+    padding-block: var(--space-sm);
+    border-bottom: 1px solid var(--color-line);
+    /* おすすめ料理などからリンクで来たとき、ヘッダーとカテゴリーバーに隠れないように */
+    scroll-margin-top: calc(var(--header-height) + 5rem);
+    transition: background-color 0.6s var(--ease);
+  }
+
+  /* リンクで来た料理をうっすら強調 */
+  .menu-row:target {
+    background: var(--color-beige-100);
+    box-shadow: 0 0 0 var(--space-xs) var(--color-beige-100);
+  }
+
+  .menu-row__line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: last baseline;
+    gap: var(--space-2xs) var(--space-xs);
+    width: 100%;
+  }
+
+  .menu-row__name {
+    flex: 0 1 auto;
+    min-width: 0;
+    font-family: var(--font-serif);
+    color: var(--color-heading);
+    line-height: 1.7;
+  }
+
+  .menu-row__leader {
+    flex: 1 1 1.5rem;
+    min-width: 1.5rem;
+    border-bottom: 1px dotted var(--color-gray-300);
+    transform: translateY(-0.3em);
+  }
+
+  .menu-row__price {
+    flex: 0 0 auto;
+    margin-left: auto; /* 料理名が長くて価格が次の行に回ったときも右端にそろえる */
+    font-family: var(--font-en);
+    font-size: var(--text-lg);
+    /* 欧文書体の数字は高さが不揃い（オールドスタイル）なので、高さと幅をそろえて読みやすく */
+    font-variant-numeric: lining-nums tabular-nums;
+    letter-spacing: 0.04em;
+    color: var(--color-heading);
+    white-space: nowrap;
+  }
+
+  /*
+   * 「本日のおすすめに記載」など文字の価格は途中で改行せず、
+   * 1行に収まらないときは料理名の下の行（右寄せ）に回します。
+   */
+  .menu-row__price.is-label,
+  .menu-row__price.is-unknown {
+    margin-left: auto;
+    font-family: var(--font-sans);
+    font-size: var(--text-sm);
+    letter-spacing: 0.02em;
+  }
+
+  .menu-row__price.is-unknown {
+    color: var(--color-muted);
+  }
+
+  .menu-row__desc {
+    font-size: var(--text-sm);
+    color: var(--color-muted);
+    line-height: 1.8;
+  }
+</style>

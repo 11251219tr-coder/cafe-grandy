@@ -1,93 +1,461 @@
 ---
-import Photo from '@/components/Photo.astro';
+/**
+ * おすすめ料理。
+ * src/data/menu/lunch.ts・dinner.ts で `recommended: true` を付けた料理を表示します（最大6件）。
+ * 各料理は、ランチ／ディナーページのその料理の位置へリンクします。
+ *
+ * - showPhotos が true で、写真のある料理が含まれる場合: 写真付きカード（現在はこちら）
+ *   PCは3枚横並び、タブレットは2列。写真は元の比率に近い 4:3 で、縞ホッケも魚全体が見えます。
+ *   スマホ（767px以下）は1品ずつの横スライド（指でスワイプ・下に現在位置のドット）。
+ *   スライドはブラウザ標準のスクロールスナップで動かし、ドットの更新だけを小さなスクリプトで行います。
+ * - それ以外: 「料理名 …… 価格」の一覧
+ */
 import Section from '@/components/Section.astro';
 import SectionHeading from '@/components/SectionHeading.astro';
+import Photo from '@/components/Photo.astro';
+import { priceNote } from '@/data/menu/common';
+import { dinnerCategories } from '@/data/menu/dinner';
+import { lunchItems } from '@/data/menu/lunch';
+import type { MenuItem } from '@/data/menu/types';
+import { formatPrice } from '@/lib/format';
+import { getImage } from '@/lib/images';
+import { withBase } from '@/lib/url';
 
-/**
- * おすすめメニュー（仮）。
- * 実際のメニューが決まったら、ここ（または今後作る src/data/menu.ts）を差し替えます。
- */
-const items = [
-  { category: 'Food', name: '（仮）おすすめメニュー 1', note: '料理の説明が入ります。' },
-  { category: 'Sweets', name: '（仮）おすすめメニュー 2', note: '料理の説明が入ります。' },
-  { category: 'Drink', name: '（仮）おすすめメニュー 3', note: '料理の説明が入ります。' },
-];
+type Entry = { item: MenuItem; meal: 'Lunch' | 'Dinner'; href: string };
+
+const recommended: Entry[] = [
+  ...lunchItems
+    .filter((item) => item.recommended)
+    .map((item) => ({ item, meal: 'Lunch' as const, href: withBase(`/lunch/#${item.id}`) })),
+  ...dinnerCategories.flatMap((c) =>
+    c.items
+      .filter((item) => item.recommended)
+      .map((item) => ({ item, meal: 'Dinner' as const, href: withBase(`/dinner/#${item.id}`) })),
+  ),
+].slice(0, 6);
+
+/** 写真付きカードで表示するかどうか（false にすると文字の一覧に戻ります） */
+const showPhotos = true;
+const hasPhotos = showPhotos && recommended.some(({ item }) => item.image);
 ---
 
-<Section id="menu" tone="ivory">
-  <SectionHeading en="Menu" ja="おすすめメニュー" align="center" />
+<Section id="recommend" tone="ivory">
+  <SectionHeading en="Recommended" ja="おすすめ料理" align="center" />
 
-  <ul role="list" class="menu-grid">
-    {
-      items.map((item, i) => (
-        <li class="menu-card" data-reveal style={`transition-delay: ${i * 0.12}s`}>
-          <Photo
-            alt={`${item.name}の写真（準備中）`}
-            ratio="4 / 5"
-            sizes="(min-width: 48rem) 33vw, 100vw"
-            label={item.category}
-          />
-          <div class="menu-card__body">
-            <p class="menu-card__category">{item.category}</p>
-            <h3 class="menu-card__name">{item.name}</h3>
-            <p class="menu-card__note">{item.note}</p>
+  {
+    recommended.length === 0 && <p class="rec-empty">おすすめ料理は準備中です。</p>
+  }
+
+  {
+    recommended.length > 0 && hasPhotos && (
+      <div class="rec-carousel" data-rec-carousel>
+        <ul role="list" class="rec-grid" data-rec-track aria-label="おすすめ料理の一覧">
+          {recommended.map(({ item, meal, href }, i) => (
+            <li class="rec-grid__item" data-reveal style={`--reveal-delay: ${(i % 3) * 0.12}s`}>
+              <a href={href} class="rec-card">
+                <Photo
+                  src={getImage(item.image)}
+                  alt={item.imageAlt ?? item.name}
+                  ratio="4 / 3"
+                  sizes="(min-width: 75rem) 22rem, (min-width: 64rem) 31vw, (min-width: 48rem) 46vw, 100vw"
+                  label="Photo"
+                />
+                <span class="rec-card__meal">{meal}</span>
+                <span class="rec-card__line">
+                  <span class="rec-card__name">{item.name}</span>
+                  <span class="rec-card__price">{formatPrice(item)}</span>
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+        {/* スマホのスライドで、いま何品目かを示すドット（押すとその料理へ移動） */}
+        {recommended.length > 1 && (
+          <div class="rec-dots" aria-label="表示する料理">
+            {recommended.map(({ item }, i) => (
+              <button
+                type="button"
+                class="rec-dots__dot"
+                data-rec-dot
+                aria-label={`${i + 1}品目：${item.name}`}
+                aria-current={i === 0 ? 'true' : undefined}
+              />
+            ))}
           </div>
-        </li>
-      ))
-    }
-  </ul>
+        )}
+      </div>
+    )
+  }
 
-  {/* メニューページ（/menu/）を作成したら、ここに一覧へのボタンを追加します。
-  <div class="menu-more">
-    <Button href="/menu/">メニュー一覧を見る</Button>
-  </div>
-  */}
+  {
+    recommended.length > 0 && !hasPhotos && (
+      <ul role="list" class="rec-list" data-reveal>
+        {recommended.map(({ item, meal, href }) => (
+          <li>
+            <a href={href} class="rec-list__link">
+              <span class="rec-list__meal">{meal}</span>
+              <span class="rec-list__name">{item.name}</span>
+              <span class="rec-list__leader" aria-hidden="true" />
+              <span class="rec-list__price">{formatPrice(item)}</span>
+              <span class="rec-list__arrow" aria-hidden="true" />
+            </a>
+          </li>
+        ))}
+      </ul>
+    )
+  }
+
+  {/* 価格の注記（ランチ・ディナーページ下部と同じ文言） */}
+  {recommended.length > 0 && <p class="rec-note">{priceNote}</p>}
 </Section>
 
 <style>
-  .menu-grid {
-    display: grid;
-    gap: var(--space-xl);
+  .rec-note {
+    margin-top: var(--space-lg);
+    font-size: var(--text-sm);
+    line-height: 1.9;
+    text-align: center;
+    color: var(--color-muted);
   }
 
-  .menu-card__body {
-    display: grid;
-    gap: var(--space-2xs);
-    padding-top: var(--space-md);
+  .rec-empty {
+    font-size: var(--text-sm);
+    text-align: center;
+    color: var(--color-muted);
   }
 
-  .menu-card__category {
+  /* ---- 写真がない間: 一覧 ---- */
+  .rec-list {
+    max-width: var(--container-narrow);
+    margin-inline: auto;
+    border-top: 1px solid var(--color-line);
+  }
+
+  .rec-list__link {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    grid-template-areas:
+      'meal meal meal'
+      'name price arrow';
+    align-items: baseline;
+    gap: var(--space-2xs) var(--space-sm);
+    min-height: var(--tap-size);
+    padding-block: var(--space-md);
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  .rec-list__meal {
+    grid-area: meal;
     font-family: var(--font-en);
     font-style: italic;
-    font-size: var(--text-base);
     letter-spacing: var(--tracking-wide);
     color: var(--color-accent);
   }
 
-  .menu-card__name {
+  .rec-list__name {
+    grid-area: name;
+    font-family: var(--font-serif);
     font-size: var(--text-lg);
+    color: var(--color-heading);
+    transition: color var(--duration) var(--ease);
   }
 
-  .menu-card__note {
-    font-size: var(--text-sm);
-    color: var(--color-muted);
+  .rec-list__leader {
+    display: none;
   }
 
-  .menu-more {
-    display: flex;
-    justify-content: center;
-    margin-top: var(--space-xl);
+  .rec-list__price {
+    grid-area: price;
+    font-family: var(--font-en);
+    font-size: var(--text-lg);
+    font-variant-numeric: lining-nums tabular-nums; /* メニューページの価格と同じ数字の形に */
+    letter-spacing: 0.04em;
+    color: var(--color-heading);
+    white-space: nowrap;
+  }
+
+  .rec-list__arrow {
+    grid-area: arrow;
+    position: relative;
+    align-self: center;
+    width: 1.5rem;
+    height: 1px;
+    background: var(--color-gray-700);
+    transition: transform var(--duration) var(--ease);
+  }
+
+  .rec-list__arrow::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    top: 0;
+    width: 6px;
+    height: 1px;
+    background: var(--color-gray-700);
+    transform-origin: right;
+    transform: rotate(35deg);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .rec-list__link:hover .rec-list__name {
+      color: var(--color-accent);
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .rec-list__link:hover .rec-list__arrow {
+      transform: translateX(var(--arrow-shift));
+    }
   }
 
   @media (min-width: 48rem) {
-    .menu-grid {
-      grid-template-columns: repeat(3, 1fr);
-      gap: var(--space-lg);
+    /* PC・タブレット: 1行に 分類・料理名 …… 価格 → */
+    .rec-list__link {
+      grid-template-columns: 5rem auto 1fr auto auto;
+      grid-template-areas: 'meal name leader price arrow';
+      gap: var(--space-md);
     }
 
-    /* 中央のカードを少し下げて、リズムをつける */
-    .menu-card:nth-child(3n + 2) {
+    .rec-list__leader {
+      display: block;
+      grid-area: leader;
+      align-self: center;
+      border-bottom: 1px dotted var(--color-gray-300);
+    }
+  }
+
+  /* ---- 写真がある場合: カード ---- */
+  .rec-grid {
+    display: grid;
+    gap: var(--space-xl);
+  }
+
+  .rec-card {
+    display: grid;
+    gap: var(--space-2xs);
+  }
+
+  .rec-card__meal {
+    margin-top: var(--space-sm);
+    font-family: var(--font-en);
+    font-style: italic;
+    letter-spacing: var(--tracking-wide);
+    color: var(--color-accent);
+  }
+
+  .rec-card__line {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--space-2xs) var(--space-md);
+  }
+
+  .rec-card__name {
+    font-family: var(--font-serif);
+    font-size: var(--text-lg);
+    color: var(--color-heading);
+  }
+
+  .rec-card__price {
+    margin-left: auto;
+    font-family: var(--font-en);
+    font-size: var(--text-lg);
+    font-variant-numeric: lining-nums tabular-nums; /* メニューページの価格と同じ数字の形に */
+    color: var(--color-heading);
+    white-space: nowrap;
+  }
+
+  /* LUNCH・DINNERカードと同じく、マウスを重ねると写真が少しだけ寄る */
+  .rec-card :global(.photo__img) {
+    transition: transform 1.2s var(--ease);
+  }
+
+  /* マウスで操作できる端末だけ。スマホでタップ後に拡大が残らないように */
+  @media (hover: hover) and (pointer: fine) {
+    .rec-card:hover .rec-card__name {
+      color: var(--color-accent);
+    }
+  }
+
+  /* 動きを減らす設定では写真を拡大しない */
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .rec-card:hover :global(.photo__img) {
+      transform: scale(1.04);
+    }
+  }
+
+  /* ---- スマホ: 1品ずつの横スライド ---- */
+  .rec-dots {
+    display: none;
+  }
+
+  @media (max-width: 47.99rem) {
+    .rec-grid {
+      display: flex;
+      gap: var(--gutter);
+      /* 画面の端から端までスライドさせる（ページ自体は横にスクロールしない） */
+      margin-inline: calc(var(--gutter) * -1);
+      padding-inline: var(--gutter);
+      scroll-padding-inline: var(--gutter);
+      overflow-x: auto;
+      overscroll-behavior-x: contain; /* 端で引っ張っても「戻る」などが起きないように */
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .rec-grid::-webkit-scrollbar {
+      display: none;
+    }
+
+    .rec-grid__item {
+      flex: 0 0 100%;
+      scroll-snap-align: start;
+      scroll-snap-stop: always; /* 勢いよくスワイプしても1品ずつ止まる */
+    }
+
+    /* ドットはスクリプトが動くときだけ表示 */
+    :global(.js) .rec-dots {
+      display: flex;
+      justify-content: center;
+      margin-top: var(--space-sm);
+    }
+
+    /* 押せる範囲は44px、見た目は小さな点 */
+    .rec-dots__dot {
+      display: grid;
+      place-items: center;
+      width: var(--tap-size);
+      height: var(--tap-size);
+      padding: 0;
+      background: none;
+      border: 0;
+      cursor: pointer;
+    }
+
+    .rec-dots__dot::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--color-gray-300);
+      transition: background-color var(--duration) var(--ease);
+    }
+
+    .rec-dots__dot[aria-current='true']::before {
+      background: var(--color-gray-700);
+    }
+  }
+
+  /* タブレット: 2列（3品目は中央）。写真が小さくなりすぎないように */
+  @media (min-width: 48rem) {
+    .rec-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: var(--space-xl) var(--space-lg);
+    }
+
+    .rec-grid__item {
+      flex: 0 1 calc((100% - var(--space-lg)) / 2);
+    }
+  }
+
+  /* PC: 3枚横並び。中央の1枚を少し下げてリズムをつける */
+  @media (min-width: 64rem) {
+    .rec-grid__item {
+      flex-basis: calc((100% - var(--space-lg) * 2) / 3);
+    }
+
+    .rec-grid__item:nth-child(3n + 2) {
       margin-top: var(--space-xl);
     }
   }
 </style>
+
+<script>
+  // スマホのおすすめ料理スライド: ドットの更新・ドットからの移動・スワイプ直後のリンク誤作動の防止
+  const carousel = document.querySelector<HTMLElement>('[data-rec-carousel]');
+  const track = carousel?.querySelector<HTMLElement>('[data-rec-track]');
+  if (carousel && track) {
+    const items = [...track.children] as HTMLElement[];
+    const dots = [...carousel.querySelectorAll<HTMLButtonElement>('[data-rec-dot]')];
+    const mobile = window.matchMedia('(max-width: 47.99rem)');
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const step = () => (items.length > 1 ? items[1].offsetLeft - items[0].offsetLeft : 1);
+
+    const setCurrent = () => {
+      if (!mobile.matches || dots.length === 0) return;
+      const index = Math.min(items.length - 1, Math.max(0, Math.round(track.scrollLeft / step())));
+      dots.forEach((dot, i) => {
+        if (i === index) dot.setAttribute('aria-current', 'true');
+        else dot.removeAttribute('aria-current');
+      });
+    };
+
+    let frame = 0;
+    track.addEventListener(
+      'scroll',
+      () => {
+        cancelAnimationFrame(frame);
+        frame = requestAnimationFrame(setCurrent);
+      },
+      { passive: true },
+    );
+
+    dots.forEach((dot, i) => {
+      dot.addEventListener('click', () => {
+        track.scrollTo({
+          left: items[i].offsetLeft - items[0].offsetLeft,
+          behavior: reduceMotion.matches ? 'auto' : 'smooth',
+        });
+      });
+    });
+
+    // 指で横に動かした後の「離した瞬間のタップ」で料理ページへ移動しないようにする
+    let startX = 0;
+    let startScroll = 0;
+    let dragged = false;
+    track.addEventListener(
+      'pointerdown',
+      (e) => {
+        startX = e.clientX;
+        startScroll = track.scrollLeft;
+        dragged = false;
+      },
+      { passive: true },
+    );
+    track.addEventListener(
+      'pointermove',
+      (e) => {
+        if (Math.abs(e.clientX - startX) > 8) dragged = true;
+      },
+      { passive: true },
+    );
+    track.addEventListener(
+      'click',
+      (e) => {
+        // キーボード（Enter）でのクリックは e.detail が 0 なので対象外
+        if (e.detail > 0 && (dragged || Math.abs(track.scrollLeft - startScroll) > 4)) {
+          e.preventDefault();
+        }
+        dragged = false;
+      },
+      true,
+    );
+
+    // スマホでは2品目以降が横に隠れているため、スライドが画面に入ったら全品まとめて表示する
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          if (!mobile.matches || !entries.some((e) => e.isIntersecting)) return;
+          items.forEach((item) => item.classList.add('is-visible'));
+          observer.disconnect();
+        },
+        { rootMargin: '0px 0px -10% 0px', threshold: 0.1 },
+      );
+      observer.observe(track);
+    }
+  }
+</script>

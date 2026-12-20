@@ -1,0 +1,133 @@
+---
+/**
+ * ランチページ（/lunch/）。
+ * 内容は src/data/menu/lunch.ts で編集します。
+ */
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHeader from '@/components/PageHeader.astro';
+import Section from '@/components/Section.astro';
+import SectionHeading from '@/components/SectionHeading.astro';
+import MenuCard from '@/components/menu/MenuCard.astro';
+import MenuFooter from '@/components/menu/MenuFooter.astro';
+import { lunchInfo, lunchItems, lunchServices } from '@/data/menu/lunch';
+import { getImage } from '@/lib/images';
+import { splitPhrases } from '@/lib/phrases';
+
+// 写真のある料理は大きめのカードで先に並べ、残りは文字のカードで続けます
+const photoItems = lunchItems.filter((item) => item.image);
+const textItems = lunchItems.filter((item) => !item.image);
+---
+
+<BaseLayout
+  title="ランチメニュー"
+  description={`愛知県一宮市のCafe Grandy（カフェ グランディ）のランチメニュー。ハンバーグ・鶏唐揚げ・焼鯖などの定食を、${lunchInfo.hours}にご用意しています。定食にはごはん・お味噌汁・サラダ小鉢が付きます。`}
+>
+  <PageHeader
+    en={lunchInfo.en}
+    ja={`${lunchInfo.label}メニュー`}
+    lead={lunchInfo.lead}
+    meta={[{ label: '提供時間', value: lunchInfo.hours }]}
+    image={getImage(lunchInfo.image)}
+    imageAlt={lunchInfo.imageAlt}
+    imagePosition={lunchInfo.imagePosition}
+  />
+
+  <Section tone="ivory">
+    <div class="service">
+      <SectionHeading en="Lunch Service" ja="ランチサービスについて" />
+      <ul role="list" class="service__list">
+        {
+          lunchServices.map((text) => (
+            <li class="service__item">
+              {/* 語句の途中（「サラ／ダ」「不／可」など）で改行しないよう、まとまりごとに包む */}
+              {splitPhrases(text).map((phrase) => (
+                <span class="service__phrase">{phrase}</span>
+              ))}
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </Section>
+
+  <Section>
+    <SectionHeading en="Menu" ja="ランチメニュー" />
+    {
+      photoItems.length > 0 && (
+        <div class="lunch-photos">
+          {photoItems.map((item) => (
+            <MenuCard item={item} sizes="(min-width: 48rem) 50vw, 100vw" />
+          ))}
+        </div>
+      )
+    }
+    <div class="lunch-grid">
+      {textItems.map((item) => <MenuCard item={item} />)}
+    </div>
+    <MenuFooter other={{ href: '/dinner/', label: 'ディナーメニューを見る' }} />
+  </Section>
+</BaseLayout>
+
+<style>
+  .service__list {
+    display: grid;
+    padding: var(--space-xs) var(--space-md);
+    background: var(--color-white);
+  }
+
+  .service__item {
+    position: relative;
+    padding: var(--space-sm) 0 var(--space-sm) 1.25em;
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  .service__phrase {
+    display: inline-block;
+  }
+
+  .service__item:last-child {
+    border-bottom: 0;
+  }
+
+  .service__item::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: calc(var(--space-sm) + 0.95em);
+    width: 0.5em;
+    height: 1px;
+    background: var(--color-beige-600);
+  }
+
+  .lunch-grid {
+    display: grid;
+    gap: var(--space-sm);
+  }
+
+  .lunch-photos {
+    display: grid;
+    gap: var(--space-lg);
+    margin-bottom: var(--space-xl);
+  }
+
+  @media (min-width: 48rem) {
+    .lunch-photos {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .service__list {
+      padding: var(--space-sm) var(--space-lg);
+    }
+
+    .lunch-grid {
+      grid-template-columns: repeat(2, 1fr);
+      gap: var(--space-md);
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .lunch-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+</style>

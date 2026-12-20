@@ -1,0 +1,242 @@
+---
+/**
+ * トップページの LUNCH / DINNER 入口。
+ * 写真を大きく使ったカードで、それぞれのメニューページへ移動します。
+ * 文言・写真は src/data/menu/lunch.ts と dinner.ts の lunchInfo / dinnerInfo で編集します。
+ * （見出しは cardHeading、本文は cardText、写真は cardImage）
+ */
+import Photo from '@/components/Photo.astro';
+import { dinnerInfo } from '@/data/menu/dinner';
+import { lunchInfo } from '@/data/menu/lunch';
+import { getImage } from '@/lib/images';
+import { withBase } from '@/lib/url';
+
+/** 見出しを「、」の後ろで区切り、語の途中で改行されないようにする */
+const toPhrases = (text: string) => text.split(/(?<=、)/);
+
+const meals = [
+  { ...lunchInfo, href: withBase('/lunch/') },
+  { ...dinnerInfo, href: withBase('/dinner/') },
+];
+---
+
+<section class="meals" aria-labelledby="meals-title">
+  <h2 id="meals-title" class="visually-hidden">ランチとディナー</h2>
+  <div class="meals__grid container">
+    {
+      meals.map((meal, i) => (
+        <a
+          href={meal.href}
+          class="meal-card"
+          data-reveal
+          style={`--reveal-delay: ${i * 0.15}s`}
+          aria-label={`${meal.label}メニューを見る`}
+        >
+          <Photo
+            class="meal-card__photo"
+            src={getImage(meal.cardImage)}
+            alt={meal.cardImageAlt ?? meal.imageAlt}
+            ratio="4 / 3"
+            sizes="(min-width: 48rem) 50vw, 100vw"
+            label={meal.en}
+          />
+          {meal.cardImageNote && <p class="meal-card__note">{meal.cardImageNote}</p>}
+          <div class="meal-card__body">
+            <p class="meal-card__en">{meal.en.toUpperCase()}</p>
+            <p class="meal-card__ja">{meal.label}</p>
+            <div class="meal-card__intro">
+              <p class="meal-card__heading">
+                {toPhrases(meal.cardHeading).map((phrase) => (
+                  <span class="meal-card__phrase">{phrase}</span>
+                ))}
+              </p>
+              <p class="meal-card__text">{meal.cardText}</p>
+            </div>
+            <p class="meal-card__hours">
+              <span>提供時間</span>
+              {meal.hours}
+            </p>
+            <span class="meal-card__more">
+              View Menu
+              <span class="meal-card__arrow" aria-hidden="true" />
+            </span>
+          </div>
+        </a>
+      ))
+    }
+  </div>
+</section>
+
+<style>
+  .meals {
+    padding-bottom: var(--space-section);
+  }
+
+  .meals__grid {
+    display: grid;
+    gap: var(--space-xl);
+  }
+
+  .meal-card {
+    position: relative;
+    display: grid;
+    color: var(--color-text);
+  }
+
+  /* 写真の左上に重ねる注記（日替わり料理の写真など）。カードの高さは変えない */
+  .meal-card__note {
+    position: absolute;
+    top: var(--space-xs);
+    left: 0;
+    z-index: 1;
+    padding: 0.35em 0.9em;
+    font-size: var(--text-xs);
+    letter-spacing: 0.06em;
+    color: var(--color-heading);
+    background: rgb(255 255 255 / 0.9);
+  }
+
+  /* スマホでは写真を画面幅いっぱいに */
+  .meal-card :global(.meal-card__photo) {
+    margin-inline: calc(var(--gutter) * -1);
+  }
+
+  .meal-card :global(.photo__img),
+  .meal-card :global(.photo__placeholder) {
+    transition: transform 1.2s var(--ease);
+  }
+
+  /*
+   * マウスで操作できる端末だけ。スマホでタップ後に拡大が残らないように。
+   * 動きを減らす設定では写真の拡大・矢印の移動をしない
+   */
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .meal-card:hover :global(.photo__img),
+    .meal-card:hover :global(.photo__placeholder) {
+      transform: scale(1.04);
+    }
+
+    .meal-card:hover .meal-card__arrow {
+      transform: translateX(var(--arrow-shift));
+    }
+  }
+
+  /* 文字は写真の下に、写真と同じ幅でそろえる（白い枠を重ねない） */
+  .meal-card__body {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-xs);
+    padding-top: var(--space-md);
+  }
+
+  .meal-card__en {
+    font-family: var(--font-en);
+    font-size: var(--text-2xl);
+    line-height: 1.1;
+    letter-spacing: var(--tracking-wider);
+    color: var(--color-heading);
+  }
+
+  .meal-card__ja {
+    font-size: var(--text-xs);
+    letter-spacing: var(--tracking-wider);
+    color: var(--color-muted);
+  }
+
+  /* 見出しと本文の2段 */
+  .meal-card__intro {
+    display: grid;
+    gap: var(--space-xs);
+    margin-block: var(--space-xs) var(--space-2xs);
+  }
+
+  .meal-card__heading {
+    font-family: var(--font-serif);
+    font-size: var(--text-lg);
+    line-height: var(--leading-tight);
+    letter-spacing: 0.04em;
+    color: var(--color-heading);
+  }
+
+  .meal-card__phrase {
+    display: inline-block;
+  }
+
+  .meal-card__text {
+    font-size: var(--text-sm);
+    line-height: 1.9;
+    color: var(--color-text);
+    word-break: auto-phrase;
+  }
+
+  .meal-card__hours {
+    display: flex;
+    gap: var(--space-sm);
+    font-size: var(--text-sm);
+  }
+
+  .meal-card__hours span {
+    color: var(--color-muted);
+  }
+
+  .meal-card__more {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-sm);
+    min-height: var(--tap-size);
+    font-family: var(--font-en);
+    font-size: var(--text-lg);
+    letter-spacing: var(--tracking-wide);
+    color: var(--color-heading);
+  }
+
+  .meal-card__arrow {
+    position: relative;
+    width: 2.5rem;
+    height: 1px;
+    background: currentColor;
+    transition: transform var(--duration) var(--ease);
+  }
+
+  .meal-card__arrow::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    top: 0;
+    width: 8px;
+    height: 1px;
+    background: currentColor;
+    transform-origin: right;
+    transform: rotate(35deg);
+  }
+
+
+  @media (min-width: 48rem) {
+    .meals__grid {
+      grid-template-columns: 1fr 1fr;
+      align-items: start; /* ずらしたディナーに引っぱられてランチ側の余白が広がらないように */
+      gap: var(--space-lg);
+    }
+
+    /* 写真は PC でもスマホと同じ横長 4:3 */
+    .meal-card :global(.meal-card__photo) {
+      margin-inline: 0;
+    }
+
+    /* タブレット〜小さめのPCは本文が2〜3行になるため、3行分を確保して左右の高さをそろえる */
+    .meal-card__text {
+      min-block-size: 3lh;
+    }
+
+    /* ディナーを少し下げて、リズムをつける */
+    .meal-card:nth-child(2) {
+      margin-top: var(--space-xl);
+    }
+  }
+
+  @media (min-width: 80rem) {
+    .meal-card__text {
+      min-block-size: 0;
+    }
+  }
+</style>

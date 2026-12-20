@@ -1,31 +1,42 @@
 ---
 import Photo from '@/components/Photo.astro';
+import { getImage } from '@/lib/images';
 import SectionHeading from '@/components/SectionHeading.astro';
 import Section from '@/components/Section.astro';
+import { about } from '@/config/site';
 ---
 
-<Section id="concept" tone="white">
+<Section id="about" tone="white">
   <div class="concept">
     <div class="concept__text" data-reveal>
-      <SectionHeading en="Concept" ja="私たちについて" />
+      <SectionHeading en="About" ja="お店について" />
       <p class="concept__lead">
-        （仮）ここにお店のコンセプトの見出しが入ります。
+        {about.lead.map((phrase) => <span class="concept__phrase">{phrase}</span>)}
       </p>
-      <p>
-        （仮）ここにお店の想いやこだわりを紹介する文章が入ります。素材、料理、空間について、2〜3文程度で簡潔にまとめると読みやすくなります。
-      </p>
+      {
+        about.paragraphs.map((lines) => (
+          <p class="concept__body">
+            {lines.map((line) => (
+              <span class="concept__line">{line}</span>
+            ))}
+          </p>
+        ))
+      }
     </div>
 
     <div class="concept__photos" data-reveal>
       <Photo
-        alt="店内の写真（準備中）"
+        src={getImage('home/interior.webp')}
+        alt="店内の様子。白い椅子のテーブル席と、キッチンに面したカウンター"
         ratio="3 / 4"
-        sizes="(min-width: 64rem) 30vw, 60vw"
+        position="42% center"
+        sizes="(min-width: 80rem) 30vw, (min-width: 64rem) 34vw, 67vw"
         label="Interior"
         class="concept__photo-a"
       />
       <Photo
-        alt="料理の写真（準備中）"
+        src={getImage('menu/dinner-mapo.jpg')}
+        alt="麻婆豆腐"
         ratio="1 / 1"
         sizes="(min-width: 64rem) 20vw, 45vw"
         label="Dish"
@@ -44,6 +55,21 @@ import Section from '@/components/Section.astro';
   .concept__text {
     display: grid;
     gap: var(--space-md);
+  }
+
+  /* 見出しは「、」の位置で改行（言葉の途中で折り返さない） */
+  .concept__phrase {
+    display: inline-block;
+  }
+
+  /* 段落内の各文（昼・夜など）は行頭から始める */
+  .concept__line {
+    display: block;
+  }
+
+  /* 対応ブラウザ（Chrome・Edge）では文節の区切りで改行。非対応ブラウザは通常の折り返し */
+  .concept__body {
+    word-break: auto-phrase;
   }
 
   .concept__lead {
@@ -70,6 +96,18 @@ import Section from '@/components/Section.astro';
     align-self: end;
     margin-bottom: calc(var(--space-xl) * -1);
     border: 8px solid var(--color-white);
+  }
+
+  /* 料理写真（小）は、店内写真より 0.15 秒遅れてふわっと表示 */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .concept__photos :global(.concept__photo-b) {
+      opacity: 0;
+      transition: opacity 1s var(--ease) 0.15s;
+    }
+
+    :global(.js) .concept__photos:global(.is-visible) :global(.concept__photo-b) {
+      opacity: 1;
+    }
   }
 
   @media (min-width: 64rem) {

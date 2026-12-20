@@ -1,0 +1,175 @@
+---
+/**
+ * メニューのカテゴリー1つ分。
+ *
+ * 写真のある料理も、ほかの料理と同じ「料理名 …… 価格」の行で並べ、
+ * 写真は見出しの下に添えます（写真が一覧の流れを分断しないように）。
+ * 並び順はこれまでどおり「写真のある料理 → 残りの料理（データの順）」です。
+ *   スマホ・タブレット: 見出し → 写真 → 一覧（1列）
+ *   PC: 左に見出しと写真、右に一覧（2列。上から下へ読み、次の列へ続く）
+ */
+import MenuRow from '@/components/menu/MenuRow.astro';
+import Photo from '@/components/Photo.astro';
+import type { MenuCategory } from '@/data/menu/types';
+import { getImage } from '@/lib/images';
+
+interface Props {
+  category: MenuCategory;
+  /** 項目がないときに表示する文 */
+  emptyText?: string;
+}
+
+const { category, emptyText = 'メニュー資料の反映待ちです（要確認）。' } = Astro.props;
+const withPhoto = category.items.filter((item) => item.image);
+const withoutPhoto = category.items.filter((item) => !item.image);
+const ordered = [...withPhoto, ...withoutPhoto];
+const headingId = `cat-${category.id}`;
+---
+
+<section
+  id={category.id}
+  class:list={['category', { 'has-photo': withPhoto.length > 0 }]}
+  aria-labelledby={headingId}
+>
+  <div class="category__aside">
+    <header class="category__head">
+      <h2 id={headingId} class="category__title">
+        <span class="category__en" aria-hidden="true">{category.en}</span>
+        <span class="category__ja">{category.label}</span>
+      </h2>
+      {category.description && <p class="category__desc">{category.description}</p>}
+    </header>
+
+    {
+      withPhoto.map((item) => (
+        <figure class="category__photo">
+          <Photo
+            src={getImage(item.image)}
+            alt={item.imageAlt ?? item.name}
+            ratio="4 / 3"
+            sizes="(min-width: 64rem) 17rem, (min-width: 48rem) 44rem, 100vw"
+            label="Photo"
+          />
+          {/* PCでは写真と行が離れるので、どの料理の写真か小さく添える */}
+          <figcaption class="category__caption">{item.name}</figcaption>
+        </figure>
+      ))
+    }
+  </div>
+
+  {
+    category.items.length > 0 && (
+      <ul role="list" class="category__list">
+        {ordered.map((item) => (
+          <MenuRow item={item} />
+        ))}
+      </ul>
+    )
+  }
+
+  {category.items.length === 0 && <p class="category__empty">{emptyText}</p>}
+</section>
+
+<style>
+  .category {
+    scroll-margin-top: calc(var(--header-height) + 4rem);
+  }
+
+  .category + .category {
+    margin-top: var(--space-xl);
+  }
+
+  .category__head {
+    display: grid;
+    gap: var(--space-xs);
+    padding-bottom: var(--space-sm);
+    border-bottom: 1px solid var(--color-gray-900);
+  }
+
+  .category__title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-2xs) var(--space-sm);
+    font-weight: 400;
+  }
+
+  .category__en {
+    font-family: var(--font-en);
+    font-size: var(--text-2xl);
+    line-height: 1.2;
+  }
+
+  .category__ja {
+    font-family: var(--font-sans);
+    font-size: var(--text-sm);
+    letter-spacing: var(--tracking-wide);
+    color: var(--color-muted);
+  }
+
+  .category__desc {
+    font-size: var(--text-sm);
+    color: var(--color-muted);
+  }
+
+  .category__photo {
+    margin: var(--space-lg) 0 var(--space-xs);
+  }
+
+  /* スマホ・タブレットでは写真のすぐ下に料理の行が来るので、名前の添え書きは出さない */
+  .category__caption {
+    display: none;
+  }
+
+  .category__empty {
+    padding-block: var(--space-md);
+    font-size: var(--text-sm);
+    color: var(--color-muted);
+  }
+
+  @media (min-width: 64rem) {
+    .category {
+      display: grid;
+      grid-template-columns: 17rem minmax(0, 1fr);
+      gap: var(--space-xl);
+      align-items: start;
+      padding-top: var(--space-md);
+      border-top: 1px solid var(--color-gray-900);
+    }
+
+    .category__head {
+      padding-bottom: 0;
+      border-bottom: 0;
+    }
+
+    .category__photo {
+      margin: var(--space-md) 0 0;
+    }
+
+    .category__photo + .category__photo {
+      margin-top: var(--space-sm);
+    }
+
+    .category__caption {
+      display: block;
+      margin-top: var(--space-xs);
+      font-family: var(--font-serif);
+      font-size: var(--text-sm);
+      color: var(--color-muted);
+    }
+
+  }
+
+  /* 幅に余裕のあるPCでは一覧を2列に（上から下へ読んで次の列へ続くので、掲載順はそのまま）。
+     狭いPCでは料理名が窮屈になるので1列のまま */
+  @media (min-width: 75rem) {
+    .category__list {
+      columns: 2;
+      column-gap: var(--space-xl);
+    }
+
+    .category__list > :global(.menu-row) {
+      break-inside: avoid;
+    }
+  }
+</style>

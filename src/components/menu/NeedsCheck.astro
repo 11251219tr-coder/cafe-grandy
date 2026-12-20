@@ -1,0 +1,48 @@
+---
+/**
+ * 「要確認」マーク。資料の表記や価格に不明点がある項目に表示します。
+ * reason を渡すと、確認内容も小さく表示します。
+ *
+ * 内部管理用の表示なので、開発中（npm run dev）だけ表示し、
+ * 公開用のビルド（npm run build）ではお客様向けページに出しません。
+ * データ側の needsCheck は残るので、確認が済んだら資料と照らして削除してください。
+ */
+interface Props {
+  reason?: string;
+}
+const { reason } = Astro.props;
+const visible = import.meta.env.DEV;
+---
+
+{
+  visible && (
+    <span class="needs-check">
+      <span class="needs-check__badge">要確認</span>
+      {reason && <span class="needs-check__reason">{reason}</span>}
+    </span>
+  )
+}
+
+<style>
+  .needs-check {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25em 0.6em;
+    font-size: var(--text-xs);
+    line-height: 1.6;
+  }
+
+  .needs-check__badge {
+    padding: 0 0.5em;
+    letter-spacing: 0.05em;
+    color: #8a5a3c;
+    background: #f7ebe0;
+    border: 1px dashed #c9a487;
+    white-space: nowrap;
+  }
+
+  .needs-check__reason {
+    color: #8a5a3c;
+  }
+</style>

@@ -7,15 +7,21 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Hero from '@/components/home/Hero.astro';
 import Concept from '@/components/home/Concept.astro';
+import MealEntrances from '@/components/home/MealEntrances.astro';
 import MenuHighlights from '@/components/home/MenuHighlights.astro';
 import News from '@/components/home/News.astro';
+import { news } from '@/data/news';
+import ShopExterior from '@/components/home/ShopExterior.astro';
 import Access from '@/components/home/Access.astro';
+import { restaurantJsonLd } from '@/lib/structuredData';
 ---
 
-<BaseLayout>
+<BaseLayout structuredData={restaurantJsonLd()}>
   <Hero />
   <Concept />
+  <MealEntrances />
   <MenuHighlights />
-  <News />
+  {news.length > 0 && <News />}
+  <ShopExterior />
   <Access />
 </BaseLayout>

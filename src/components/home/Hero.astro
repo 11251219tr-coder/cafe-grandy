@@ -1,5 +1,6 @@
 ---
 import Photo from '@/components/Photo.astro';
+import { getImage } from '@/lib/images';
 import { site } from '@/config/site';
 
 // 「、」の位置で区切り、スマホで言葉の途中で改行されないようにします。
@@ -9,14 +10,14 @@ const taglineParts = site.tagline.split(/(?<=、)/);
 <section class="hero" aria-labelledby="hero-title">
   <div class="hero__inner container">
     <div class="hero__text">
-      <p class="hero__en" aria-hidden="true">Seasonal Kitchen &amp; Coffee</p>
       <h1 id="hero-title" class="hero__title">
         <span class="hero__name">{site.name}</span>
         <span class="hero__tagline">
           {taglineParts.map((part) => <span class="hero__phrase">{part}</span>)}
         </span>
       </h1>
-      <a href="#concept" class="hero__scroll">
+      <p class="hero__sub">{site.taglineEn}</p>
+      <a href="#about" class="hero__scroll">
         <span>Scroll</span>
         <span class="hero__scroll-line" aria-hidden="true"></span>
       </a>
@@ -24,7 +25,8 @@ const taglineParts = site.tagline.split(/(?<=、)/);
 
     <Photo
       class="hero__photo"
-      alt="看板料理の写真（準備中）"
+      src={getImage('home/hero-teishoku.jpg')}
+      alt="ハンバーグ定食と鶏唐揚げ定食"
       ratio="4 / 5"
       sizes="(min-width: 64rem) 58vw, 100vw"
       label="Main Visual"
@@ -34,53 +36,100 @@ const taglineParts = site.tagline.split(/(?<=、)/);
 </section>
 
 <style>
+  /* スマホ: 文字を詰めて、開いた直後にメイン写真が半分以上見えるように */
   .hero {
-    padding-block: var(--space-md) var(--space-section);
+    padding-block: var(--space-sm) var(--space-section);
   }
 
   .hero__inner {
     display: grid;
-    gap: var(--space-xl);
+    gap: var(--space-md);
   }
 
   .hero__text {
     display: grid;
     align-content: center;
-    gap: var(--space-md);
-    padding-top: var(--space-lg);
-  }
-
-  .hero__en {
-    font-family: var(--font-en);
-    font-style: italic;
-    font-size: var(--text-lg);
-    letter-spacing: var(--tracking-wide);
-    color: var(--color-accent);
+    gap: var(--space-sm);
+    padding-top: var(--space-xs);
   }
 
   .hero__title {
     display: grid;
-    gap: var(--space-md);
+    gap: var(--space-sm);
     font-weight: 400;
   }
 
+  /* 店名はヘッダーのロゴと重なるため控えめに。主役は日本語のメインキャッチ */
   .hero__name {
     font-family: var(--font-en);
-    font-size: var(--text-display);
+    font-size: var(--text-xl);
     font-weight: 400;
     line-height: 1;
-    letter-spacing: 0.02em;
+    letter-spacing: var(--tracking-wide);
+    color: var(--color-gray-700);
+  }
+
+  /*
+   * 1列表示（スマホ・タブレット）ではヘッダーのロゴと店名が続いて見えるため、見た目だけ隠す。
+   * 見出し（h1）の一部として、検索エンジンや読み上げには「Cafe Grandy」が残ります。
+   * 絶対配置になるので grid の行と gap も詰まり、余白は残りません。
+   */
+  @media (max-width: 63.999rem) {
+    .hero__name {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
   }
 
   .hero__tagline {
     font-family: var(--font-serif);
-    font-size: var(--text-lg);
+    font-size: clamp(1.75rem, 1.2rem + 2.6vw, 3rem);
+    line-height: 1.5;
+    letter-spacing: 0.06em;
+    color: var(--color-heading);
+  }
+
+  /* 英字は添える程度に、小さく淡く */
+  .hero__sub {
+    font-family: var(--font-en);
+    font-size: var(--text-sm);
     letter-spacing: var(--tracking-wider);
-    color: var(--color-gray-700);
+    color: var(--color-muted);
   }
 
   .hero__phrase {
     display: inline-block;
+  }
+
+  /*
+   * 開いたときに、キャッチコピー → 英字の順でふわっと表示（写真は最初から表示したまま）。
+   * 動きを減らす設定では表示しません。
+   */
+  @media (prefers-reduced-motion: no-preference) {
+    .hero__tagline {
+      animation: hero-fade-in 1s var(--ease) 0.1s both;
+    }
+
+    .hero__sub {
+      animation: hero-fade-in 1s var(--ease) 0.4s both;
+    }
+  }
+
+  @keyframes hero-fade-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+
+    to {
+      opacity: 1;
+      transform: none;
+    }
   }
 
   .hero__scroll {
@@ -103,16 +152,21 @@ const taglineParts = site.tagline.split(/(?<=、)/);
       gap: var(--space-xl);
     }
 
+    .hero__title {
+      gap: var(--space-md);
+    }
+
     .hero__text {
+      gap: var(--space-md);
       padding-top: 0;
       grid-template-rows: 1fr auto auto 1fr;
     }
 
-    .hero__en {
+    .hero__title {
       grid-row: 2;
     }
 
-    .hero__title {
+    .hero__sub {
       grid-row: 3;
     }
 
@@ -135,8 +189,9 @@ const taglineParts = site.tagline.split(/(?<=、)/);
       background: var(--color-line);
     }
 
+    /* 写真の右端は、ヘッダーや他のセクションと同じ線にそろえる */
     .hero :global(.hero__photo) {
-      margin-inline: 0 calc(var(--gutter) * -1);
+      margin-inline: 0;
       aspect-ratio: 4 / 4.2;
     }
   }

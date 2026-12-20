@@ -1,5 +1,6 @@
 ---
-import { navigation, site, social } from '@/config/site';
+import { navigation, shop, site, social } from '@/config/site';
+import { withBase } from '@/lib/url';
 
 const year = new Date().getFullYear();
 const links = social.filter((s) => s.href);
@@ -8,8 +9,17 @@ const links = social.filter((s) => s.href);
 <footer class="footer">
   <div class="footer__inner container">
     <div class="footer__brand">
-      <a href="/" class="footer__logo">{site.name}</a>
+      <a href={withBase('/')} class="footer__logo">{site.name}</a>
       <p class="footer__tagline">{site.tagline}</p>
+      <address class="footer__info">
+        <span>{shop.postalCode} {shop.address}</span>
+        <a href={shop.telHref} class="footer__tel">TEL {shop.tel}</a>
+        <span class="footer__hours">
+          <span>ランチ {shop.hours.lunch}</span>
+          <span>ディナー {shop.hours.dinner}</span>
+        </span>
+        <span>定休日 {shop.closed}</span>
+      </address>
     </div>
 
     <nav class="footer__nav" aria-label="フッターメニュー">
@@ -17,7 +27,7 @@ const links = social.filter((s) => s.href);
         {
           navigation.map((item) => (
             <li>
-              <a href={item.href} class="footer__link">
+              <a href={withBase(item.href)} class="footer__link">
                 {item.label}
               </a>
             </li>
@@ -46,7 +56,8 @@ const links = social.filter((s) => s.href);
 
 <style>
   .footer {
-    margin-top: var(--space-section);
+    /* 直前のセクションにも下の余白があるので、二重に空きすぎないよう控えめに */
+    margin-top: var(--space-lg);
     padding-block: var(--space-xl) calc(var(--space-md) + env(safe-area-inset-bottom));
     background: var(--color-beige-100);
     color: var(--color-gray-700);
@@ -72,6 +83,39 @@ const links = social.filter((s) => s.href);
     font-family: var(--font-serif);
     font-size: var(--text-sm);
     color: var(--color-muted);
+  }
+
+  .footer__info {
+    display: grid;
+    margin-top: var(--space-md);
+    font-style: normal;
+    font-size: var(--text-sm);
+    line-height: 1.9;
+  }
+
+  /* 時間の途中で改行されないよう、ランチ・ディナー単位で折り返す */
+  .footer__hours {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1em;
+  }
+
+  .footer__hours span {
+    white-space: nowrap;
+  }
+
+  .footer__tel {
+    display: inline-flex;
+    align-items: center;
+    justify-self: start;
+    min-height: var(--tap-size);
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
+    text-decoration-color: var(--color-beige-400);
+  }
+
+  .footer__tel:hover {
+    color: var(--color-accent);
   }
 
   .footer__list {
@@ -106,9 +150,10 @@ const links = social.filter((s) => s.href);
   }
 
   @media (min-width: 48rem) {
+    /* ナビゲーションは店名と同じ高さから始める */
     .footer__inner {
       grid-template-columns: 1fr auto;
-      align-items: end;
+      align-items: start;
     }
   }
 </style>
