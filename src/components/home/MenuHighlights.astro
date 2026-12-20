@@ -4,8 +4,9 @@
  * src/data/menu/lunch.ts・dinner.ts で `recommended: true` を付けた料理を表示します（最大6件）。
  * 各料理は、ランチ／ディナーページのその料理の位置へリンクします。
  *
- * - showPhotos が true で、写真のある料理が含まれる場合: 写真付きカード
- * - それ以外: 「料理名 …… 価格」の一覧（現在はこちら）
+ * - showPhotos が true で、写真のある料理が含まれる場合: 写真付きカード（現在はこちら）
+ *   PCは3枚横並び、スマホは縦並び。写真は元の比率に近い 4:3 で、縞ホッケも魚全体が見えます。
+ * - それ以外: 「料理名 …… 価格」の一覧
  */
 import Section from '@/components/Section.astro';
 import SectionHeading from '@/components/SectionHeading.astro';
@@ -29,12 +30,8 @@ const recommended: Entry[] = [
   ),
 ].slice(0, 6);
 
-/**
- * 写真付きカードに切り替えるかどうか。
- * 料理写真はランチ・ディナーページに掲載しており、トップは一覧表示のままにしています。
- * トップでも写真を見せたいときは true にします。
- */
-const showPhotos = false;
+/** 写真付きカードで表示するかどうか（false にすると文字の一覧に戻ります） */
+const showPhotos = true;
 const hasPhotos = showPhotos && recommended.some(({ item }) => item.image);
 ---
 
@@ -54,8 +51,8 @@ const hasPhotos = showPhotos && recommended.some(({ item }) => item.image);
               <Photo
                 src={getImage(item.image)}
                 alt={item.imageAlt ?? item.name}
-                ratio="4 / 5"
-                sizes="(min-width: 48rem) 33vw, 100vw"
+                ratio="4 / 3"
+                sizes="(min-width: 75rem) 22rem, (min-width: 64rem) 31vw, (min-width: 48rem) 46vw, 100vw"
                 label="Photo"
               />
               <span class="rec-card__meal">{meal}</span>
@@ -232,10 +229,20 @@ const hasPhotos = showPhotos && recommended.some(({ item }) => item.image);
     white-space: nowrap;
   }
 
+  /* LUNCH・DINNERカードと同じく、マウスを重ねると写真が少しだけ寄る */
+  .rec-card :global(.photo__img) {
+    transition: transform 1.2s var(--ease);
+  }
+
+  .rec-card:hover :global(.photo__img) {
+    transform: scale(1.04);
+  }
+
   .rec-card:hover .rec-card__name {
     color: var(--color-accent);
   }
 
+  /* タブレット: 2列（3品目は中央）。写真が小さくなりすぎないように */
   @media (min-width: 48rem) {
     .rec-grid {
       display: flex;
@@ -245,7 +252,14 @@ const hasPhotos = showPhotos && recommended.some(({ item }) => item.image);
     }
 
     .rec-grid__item {
-      flex: 0 1 calc((100% - var(--space-lg) * 2) / 3);
+      flex: 0 1 calc((100% - var(--space-lg)) / 2);
+    }
+  }
+
+  /* PC: 3枚横並び。中央の1枚を少し下げてリズムをつける */
+  @media (min-width: 64rem) {
+    .rec-grid__item {
+      flex-basis: calc((100% - var(--space-lg) * 2) / 3);
     }
 
     .rec-grid__item:nth-child(3n + 2) {
