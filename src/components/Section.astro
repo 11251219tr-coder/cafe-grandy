@@ -1,0 +1,38 @@
+---
+/**
+ * ページ内のセクション（上下に広い余白をとる箱）。
+ *   <Section id="concept" tone="ivory"> ... </Section>
+ */
+interface Props {
+  id?: string;
+  /** 背景色 */
+  tone?: 'white' | 'ivory';
+  /** 文章中心のセクションで true（幅を狭くして読みやすく） */
+  narrow?: boolean;
+  class?: string;
+  'aria-labelledby'?: string;
+}
+
+const { id, tone = 'white', narrow = false, class: className, ...rest } = Astro.props;
+---
+
+<section id={id} class:list={['section', `section--${tone}`, className]} {...rest}>
+  <div class:list={['container', { 'container--narrow': narrow }]}>
+    <slot />
+  </div>
+</section>
+
+<style>
+  .section {
+    padding-block: var(--space-section);
+  }
+
+  .section--ivory {
+    background: var(--color-ivory);
+  }
+
+  /* 白→白が続くときは上の余白を詰めすぎないよう調整 */
+  .section--white + .section--white {
+    padding-top: 0;
+  }
+</style>

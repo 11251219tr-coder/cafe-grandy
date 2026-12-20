@@ -1,0 +1,272 @@
+---
+/**
+ * サイトヘッダー。
+ * PC: 横並びのナビゲーション / スマートフォン: ハンバーガーメニュー（全画面）
+ * ナビゲーション項目は src/config/site.ts の `navigation` で編集します。
+ */
+import { navigation, site } from '@/config/site';
+---
+
+<header class="header" data-header>
+  <div class="header__inner container">
+    <a href="/" class="header__logo" aria-label={`${site.name} トップページ`}>
+      <span class="header__logo-en">{site.name}</span>
+    </a>
+
+    <nav class="header__nav" aria-label="メインメニュー">
+      <ul role="list" class="header__list">
+        {
+          navigation.map((item) => (
+            <li>
+              <a href={item.href} class="header__link">
+                {item.en}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <button
+      type="button"
+      class="header__toggle"
+      aria-controls="mobile-menu"
+      aria-expanded="false"
+      data-menu-toggle
+    >
+      <span class="visually-hidden" data-menu-label>メニューを開く</span>
+      <span class="header__toggle-bar header__toggle-bar--top" aria-hidden="true"></span>
+      <span class="header__toggle-bar header__toggle-bar--bottom" aria-hidden="true"></span>
+    </button>
+  </div>
+
+  <div class="mobile-menu" id="mobile-menu" data-menu hidden>
+    <nav aria-label="メインメニュー（スマートフォン）">
+      <ul role="list" class="mobile-menu__list">
+        {
+          navigation.map((item) => (
+            <li>
+              <a href={item.href} class="mobile-menu__link" data-menu-link>
+                <span class="mobile-menu__en">{item.en}</span>
+                <span class="mobile-menu__ja">{item.label}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgb(255 255 255 / 0.88);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid transparent;
+    transition: border-color var(--duration) var(--ease);
+  }
+
+  .header.is-scrolled {
+    border-bottom-color: var(--color-line);
+  }
+
+  .header__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: var(--header-height);
+  }
+
+  .header__logo {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap-size);
+    font-family: var(--font-en);
+    font-size: 1.5rem;
+    font-weight: 500;
+    letter-spacing: var(--tracking-wide);
+    color: var(--color-heading);
+  }
+
+  /* ---- PC ナビ ---- */
+  .header__nav {
+    display: none;
+  }
+
+  .header__list {
+    display: flex;
+    gap: var(--space-lg);
+  }
+
+  .header__link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap-size);
+    font-family: var(--font-en);
+    font-size: 1.0625rem;
+    letter-spacing: var(--tracking-wide);
+    color: var(--color-gray-700);
+  }
+
+  .header__link::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: 10px;
+    width: 100%;
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform var(--duration) var(--ease);
+  }
+
+  .header__link:hover::after {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+
+  /* ---- ハンバーガーボタン ---- */
+  .header__toggle {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    place-content: center;
+    gap: 8px;
+    width: var(--tap-size);
+    height: var(--tap-size);
+    margin-right: -10px;
+    padding: 0;
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+
+  .header__toggle-bar {
+    display: block;
+    width: 24px;
+    height: 1px;
+    background: var(--color-gray-900);
+    transition: transform var(--duration) var(--ease);
+  }
+
+  .header__toggle[aria-expanded='true'] .header__toggle-bar--top {
+    transform: translateY(4.5px) rotate(45deg);
+  }
+
+  .header__toggle[aria-expanded='true'] .header__toggle-bar--bottom {
+    transform: translateY(-4.5px) rotate(-45deg);
+  }
+
+  /* ---- スマホメニュー ---- */
+  .mobile-menu {
+    position: fixed;
+    inset: var(--header-height) 0 0;
+    height: calc(100dvh - var(--header-height));
+    overflow-y: auto;
+    background: var(--color-ivory);
+    padding: var(--space-xl) var(--gutter) calc(var(--space-xl) + env(safe-area-inset-bottom));
+    opacity: 0;
+    transition: opacity var(--duration) var(--ease);
+  }
+
+  .mobile-menu.is-open {
+    opacity: 1;
+  }
+
+  .mobile-menu__list {
+    display: grid;
+    gap: var(--space-md);
+  }
+
+  .mobile-menu__link {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-sm);
+    min-height: var(--tap-size);
+    padding-block: var(--space-xs);
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  .mobile-menu__en {
+    font-family: var(--font-en);
+    font-size: 1.75rem;
+    color: var(--color-heading);
+    letter-spacing: var(--tracking-wide);
+  }
+
+  .mobile-menu__ja {
+    font-size: var(--text-xs);
+    color: var(--color-muted);
+    letter-spacing: var(--tracking-wide);
+  }
+
+  @media (min-width: 48rem) {
+    .header__logo {
+      font-size: 1.75rem;
+    }
+
+    .header__nav {
+      display: block;
+    }
+
+    .header__toggle,
+    .mobile-menu {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  const header = document.querySelector<HTMLElement>('[data-header]');
+  const toggle = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
+  const menu = document.querySelector<HTMLElement>('[data-menu]');
+  const label = document.querySelector<HTMLElement>('[data-menu-label]');
+
+  // スクロールしたらヘッダー下に線を表示
+  if (header) {
+    const onScroll = () => header.classList.toggle('is-scrolled', window.scrollY > 8);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+  }
+
+  if (toggle && menu) {
+    const setOpen = (open: boolean) => {
+      toggle.setAttribute('aria-expanded', String(open));
+      if (label) label.textContent = open ? 'メニューを閉じる' : 'メニューを開く';
+      document.body.style.overflow = open ? 'hidden' : '';
+      if (open) {
+        menu.hidden = false;
+        requestAnimationFrame(() => menu.classList.add('is-open'));
+      } else {
+        menu.classList.remove('is-open');
+        menu.hidden = true;
+      }
+    };
+
+    toggle.addEventListener('click', () => {
+      setOpen(toggle.getAttribute('aria-expanded') !== 'true');
+    });
+
+    menu.querySelectorAll('[data-menu-link]').forEach((link) => {
+      link.addEventListener('click', () => setOpen(false));
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
+        setOpen(false);
+        toggle.focus();
+      }
+    });
+
+    // PC幅に広げたときはメニューを閉じる
+    window.matchMedia('(min-width: 48rem)').addEventListener('change', (event) => {
+      if (event.matches) setOpen(false);
+    });
+  }
+</script>

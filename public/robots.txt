@@ -1,0 +1,4 @@
+# 公開前のため、現在は検索エンジンに登録されないようにしています。
+# 公開時に「Disallow: /」を「Allow: /」に変更し、Sitemap を追記してください。
+User-agent: *
+Disallow: /

@@ -1,0 +1,143 @@
+---
+import Photo from '@/components/Photo.astro';
+import { site } from '@/config/site';
+
+// 「、」の位置で区切り、スマホで言葉の途中で改行されないようにします。
+const taglineParts = site.tagline.split(/(?<=、)/);
+---
+
+<section class="hero" aria-labelledby="hero-title">
+  <div class="hero__inner container">
+    <div class="hero__text">
+      <p class="hero__en" aria-hidden="true">Seasonal Kitchen &amp; Coffee</p>
+      <h1 id="hero-title" class="hero__title">
+        <span class="hero__name">{site.name}</span>
+        <span class="hero__tagline">
+          {taglineParts.map((part) => <span class="hero__phrase">{part}</span>)}
+        </span>
+      </h1>
+      <a href="#concept" class="hero__scroll">
+        <span>Scroll</span>
+        <span class="hero__scroll-line" aria-hidden="true"></span>
+      </a>
+    </div>
+
+    <Photo
+      class="hero__photo"
+      alt="看板料理の写真（準備中）"
+      ratio="4 / 5"
+      sizes="(min-width: 64rem) 58vw, 100vw"
+      label="Main Visual"
+      priority
+    />
+  </div>
+</section>
+
+<style>
+  .hero {
+    padding-block: var(--space-md) var(--space-section);
+  }
+
+  .hero__inner {
+    display: grid;
+    gap: var(--space-xl);
+  }
+
+  .hero__text {
+    display: grid;
+    align-content: center;
+    gap: var(--space-md);
+    padding-top: var(--space-lg);
+  }
+
+  .hero__en {
+    font-family: var(--font-en);
+    font-style: italic;
+    font-size: var(--text-lg);
+    letter-spacing: var(--tracking-wide);
+    color: var(--color-accent);
+  }
+
+  .hero__title {
+    display: grid;
+    gap: var(--space-md);
+    font-weight: 400;
+  }
+
+  .hero__name {
+    font-family: var(--font-en);
+    font-size: var(--text-display);
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: 0.02em;
+  }
+
+  .hero__tagline {
+    font-family: var(--font-serif);
+    font-size: var(--text-lg);
+    letter-spacing: var(--tracking-wider);
+    color: var(--color-gray-700);
+  }
+
+  .hero__phrase {
+    display: inline-block;
+  }
+
+  .hero__scroll {
+    display: none;
+  }
+
+  /* スマホでは写真を画面幅いっぱいに */
+  .hero :global(.hero__photo) {
+    margin-inline: calc(var(--gutter) * -1);
+  }
+
+  @media (min-width: 64rem) {
+    .hero {
+      padding-top: var(--space-lg);
+    }
+
+    .hero__inner {
+      grid-template-columns: 5fr 7fr;
+      align-items: stretch;
+      gap: var(--space-xl);
+    }
+
+    .hero__text {
+      padding-top: 0;
+      grid-template-rows: 1fr auto auto 1fr;
+    }
+
+    .hero__en {
+      grid-row: 2;
+    }
+
+    .hero__title {
+      grid-row: 3;
+    }
+
+    .hero__scroll {
+      grid-row: 4;
+      align-self: end;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      min-height: var(--tap-size);
+      font-family: var(--font-en);
+      font-size: var(--text-sm);
+      letter-spacing: var(--tracking-wider);
+      color: var(--color-muted);
+    }
+
+    .hero__scroll-line {
+      width: 4rem;
+      height: 1px;
+      background: var(--color-line);
+    }
+
+    .hero :global(.hero__photo) {
+      margin-inline: 0 calc(var(--gutter) * -1);
+      aspect-ratio: 4 / 4.2;
+    }
+  }
+</style>

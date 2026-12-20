@@ -1,0 +1,83 @@
+---
+import Section from '@/components/Section.astro';
+import SectionHeading from '@/components/SectionHeading.astro';
+import { news } from '@/data/news';
+
+const items = news.slice(0, 3);
+const format = (date: string) => date.replaceAll('-', '.');
+---
+
+<Section id="news" tone="white" narrow>
+  <SectionHeading en="News" ja="お知らせ" />
+
+  <ul role="list" class="news" data-reveal>
+    {
+      items.map((item) => {
+        const Tag = item.href ? 'a' : 'div';
+        return (
+          <li>
+            <Tag class="news__item" {...(item.href ? { href: item.href } : {})}>
+              <time class="news__date" datetime={item.date}>
+                {format(item.date)}
+              </time>
+              <span class="news__category">{item.category}</span>
+              <span class="news__title">{item.title}</span>
+            </Tag>
+          </li>
+        );
+      })
+    }
+  </ul>
+</Section>
+
+<style>
+  .news {
+    border-top: 1px solid var(--color-line);
+  }
+
+  .news__item {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: var(--space-2xs) var(--space-md);
+    align-items: baseline;
+    min-height: var(--tap-size);
+    padding-block: var(--space-md);
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  a.news__item:hover .news__title {
+    color: var(--color-accent);
+  }
+
+  .news__date {
+    font-family: var(--font-en);
+    font-size: var(--text-base);
+    letter-spacing: var(--tracking-wide);
+    color: var(--color-muted);
+  }
+
+  .news__category {
+    justify-self: start;
+    padding: 0 var(--space-xs);
+    font-family: var(--font-en);
+    font-size: var(--text-sm);
+    letter-spacing: var(--tracking-wide);
+    color: var(--color-accent);
+    border: 1px solid var(--color-beige-400);
+  }
+
+  .news__title {
+    grid-column: 1 / -1;
+    transition: color var(--duration) var(--ease);
+  }
+
+  @media (min-width: 48rem) {
+    .news__item {
+      grid-template-columns: 7rem 5rem 1fr;
+    }
+
+    .news__title {
+      grid-column: auto;
+    }
+  }
+</style>

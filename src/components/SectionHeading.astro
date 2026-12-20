@@ -1,0 +1,50 @@
+---
+/**
+ * セクション見出し。英字の大見出し＋日本語の小見出しの組み合わせ。
+ */
+interface Props {
+  en: string;
+  ja: string;
+  /** 見出しレベル（通常は h2） */
+  as?: 'h1' | 'h2' | 'h3';
+  align?: 'left' | 'center';
+}
+
+const { en, ja, as: Tag = 'h2', align = 'left' } = Astro.props;
+---
+
+<div class:list={['heading', `heading--${align}`]}>
+  <p class="heading__en" aria-hidden="true">{en}</p>
+  <Tag class="heading__ja">{ja}</Tag>
+</div>
+
+<style>
+  .heading {
+    display: grid;
+    gap: var(--space-xs);
+    margin-bottom: var(--space-lg);
+  }
+
+  .heading--center {
+    text-align: center;
+    justify-items: center;
+  }
+
+  .heading__en {
+    font-family: var(--font-en);
+    font-size: var(--text-2xl);
+    font-weight: 400;
+    line-height: 1.1;
+    letter-spacing: var(--tracking-wide);
+    color: var(--color-heading);
+  }
+
+  .heading__ja {
+    position: relative;
+    font-family: var(--font-sans);
+    font-size: var(--text-xs);
+    font-weight: 400;
+    letter-spacing: var(--tracking-wider);
+    color: var(--color-muted);
+  }
+</style>

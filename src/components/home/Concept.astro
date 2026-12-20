@@ -1,0 +1,82 @@
+---
+import Photo from '@/components/Photo.astro';
+import SectionHeading from '@/components/SectionHeading.astro';
+import Section from '@/components/Section.astro';
+---
+
+<Section id="concept" tone="white">
+  <div class="concept">
+    <div class="concept__text" data-reveal>
+      <SectionHeading en="Concept" ja="私たちについて" />
+      <p class="concept__lead">
+        （仮）ここにお店のコンセプトの見出しが入ります。
+      </p>
+      <p>
+        （仮）ここにお店の想いやこだわりを紹介する文章が入ります。素材、料理、空間について、2〜3文程度で簡潔にまとめると読みやすくなります。
+      </p>
+    </div>
+
+    <div class="concept__photos" data-reveal>
+      <Photo
+        alt="店内の写真（準備中）"
+        ratio="3 / 4"
+        sizes="(min-width: 64rem) 30vw, 60vw"
+        label="Interior"
+        class="concept__photo-a"
+      />
+      <Photo
+        alt="料理の写真（準備中）"
+        ratio="1 / 1"
+        sizes="(min-width: 64rem) 20vw, 45vw"
+        label="Dish"
+        class="concept__photo-b"
+      />
+    </div>
+  </div>
+</Section>
+
+<style>
+  .concept {
+    display: grid;
+    gap: var(--space-xl);
+  }
+
+  .concept__text {
+    display: grid;
+    gap: var(--space-md);
+  }
+
+  .concept__lead {
+    font-family: var(--font-serif);
+    font-size: var(--text-xl);
+    line-height: 1.8;
+    color: var(--color-heading);
+  }
+
+  .concept__photos {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+  }
+
+  .concept__photos :global(.concept__photo-a) {
+    grid-column: 1 / 10;
+    grid-row: 1;
+  }
+
+  .concept__photos :global(.concept__photo-b) {
+    grid-column: 7 / 13;
+    grid-row: 1;
+    align-self: end;
+    margin-bottom: calc(var(--space-xl) * -1);
+    border: 8px solid var(--color-white);
+  }
+
+  @media (min-width: 64rem) {
+    .concept {
+      grid-template-columns: 5fr 6fr;
+      align-items: center;
+      gap: calc(var(--space-xl) * 1.5);
+    }
+  }
+</style>

@@ -1,0 +1,93 @@
+---
+import Photo from '@/components/Photo.astro';
+import Section from '@/components/Section.astro';
+import SectionHeading from '@/components/SectionHeading.astro';
+
+/**
+ * おすすめメニュー（仮）。
+ * 実際のメニューが決まったら、ここ（または今後作る src/data/menu.ts）を差し替えます。
+ */
+const items = [
+  { category: 'Food', name: '（仮）おすすめメニュー 1', note: '料理の説明が入ります。' },
+  { category: 'Sweets', name: '（仮）おすすめメニュー 2', note: '料理の説明が入ります。' },
+  { category: 'Drink', name: '（仮）おすすめメニュー 3', note: '料理の説明が入ります。' },
+];
+---
+
+<Section id="menu" tone="ivory">
+  <SectionHeading en="Menu" ja="おすすめメニュー" align="center" />
+
+  <ul role="list" class="menu-grid">
+    {
+      items.map((item, i) => (
+        <li class="menu-card" data-reveal style={`transition-delay: ${i * 0.12}s`}>
+          <Photo
+            alt={`${item.name}の写真（準備中）`}
+            ratio="4 / 5"
+            sizes="(min-width: 48rem) 33vw, 100vw"
+            label={item.category}
+          />
+          <div class="menu-card__body">
+            <p class="menu-card__category">{item.category}</p>
+            <h3 class="menu-card__name">{item.name}</h3>
+            <p class="menu-card__note">{item.note}</p>
+          </div>
+        </li>
+      ))
+    }
+  </ul>
+
+  {/* メニューページ（/menu/）を作成したら、ここに一覧へのボタンを追加します。
+  <div class="menu-more">
+    <Button href="/menu/">メニュー一覧を見る</Button>
+  </div>
+  */}
+</Section>
+
+<style>
+  .menu-grid {
+    display: grid;
+    gap: var(--space-xl);
+  }
+
+  .menu-card__body {
+    display: grid;
+    gap: var(--space-2xs);
+    padding-top: var(--space-md);
+  }
+
+  .menu-card__category {
+    font-family: var(--font-en);
+    font-style: italic;
+    font-size: var(--text-base);
+    letter-spacing: var(--tracking-wide);
+    color: var(--color-accent);
+  }
+
+  .menu-card__name {
+    font-size: var(--text-lg);
+  }
+
+  .menu-card__note {
+    font-size: var(--text-sm);
+    color: var(--color-muted);
+  }
+
+  .menu-more {
+    display: flex;
+    justify-content: center;
+    margin-top: var(--space-xl);
+  }
+
+  @media (min-width: 48rem) {
+    .menu-grid {
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--space-lg);
+    }
+
+    /* 中央のカードを少し下げて、リズムをつける */
+    .menu-card:nth-child(3n + 2) {
+      margin-top: var(--space-xl);
+    }
+  }
+</style>

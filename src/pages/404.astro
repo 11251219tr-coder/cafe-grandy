@@ -1,0 +1,33 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Button from '@/components/Button.astro';
+import Section from '@/components/Section.astro';
+import SectionHeading from '@/components/SectionHeading.astro';
+---
+
+<BaseLayout title="ページが見つかりません" noindex>
+  <Section narrow>
+    <SectionHeading as="h1" en="404 Not Found" ja="ページが見つかりません" align="center" />
+    <p class="lead">
+      お探しのページは移動または削除された可能性があります。<br />
+      お手数ですが、トップページからお探しください。
+    </p>
+    <div class="actions">
+      <Button href="/">トップページへ</Button>
+    </div>
+  </Section>
+</BaseLayout>
+
+<style>
+  @media (min-width: 48rem) {
+    .lead {
+      text-align: center;
+    }
+  }
+
+  .actions {
+    display: flex;
+    justify-content: center;
+    margin-top: var(--space-xl);
+  }
+</style>

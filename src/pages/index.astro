@@ -1,0 +1,21 @@
+---
+/**
+ * トップページ。
+ * 各セクションは src/components/home/ に分かれているので、
+ * 並び替え・追加・削除はここで行えます。
+ */
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Hero from '@/components/home/Hero.astro';
+import Concept from '@/components/home/Concept.astro';
+import MenuHighlights from '@/components/home/MenuHighlights.astro';
+import News from '@/components/home/News.astro';
+import Access from '@/components/home/Access.astro';
+---
+
+<BaseLayout>
+  <Hero />
+  <Concept />
+  <MenuHighlights />
+  <News />
+  <Access />
+</BaseLayout>
