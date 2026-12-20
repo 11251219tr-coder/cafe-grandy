@@ -33,7 +33,13 @@ export const dinnerCategories: MenuCategory[] = [
     en: 'Fish',
     description: '北海道直送',
     items: [
-      { id: 'fish-shimahokke-l', name: '縞ホッケ（特大）', price: 2000, recommended: true },
+      {
+        id: 'fish-shimahokke-l',
+        name: '縞ホッケ（特大）',
+        price: 2000,
+        recommended: true,
+        image: 'menu/dinner-shimahokke.jpg',
+      },
       { id: 'fish-shimahokke-h', name: '縞ホッケ（半身）', price: 1000 },
       { id: 'fish-aburasaba-l', name: 'あぶら鯖（特大）', price: 1800 },
       { id: 'fish-aburasaba-h', name: 'あぶら鯖（半身）', price: 1200 },

@@ -4,8 +4,8 @@
  * src/data/menu/lunch.ts・dinner.ts で `recommended: true` を付けた料理を表示します（最大6件）。
  * 各料理は、ランチ／ディナーページのその料理の位置へリンクします。
  *
- * - 写真のある料理が含まれる場合: 写真付きカード
- * - 写真がない間: 「料理名 …… 価格」の一覧
+ * - showPhotos が true で、写真のある料理が含まれる場合: 写真付きカード
+ * - それ以外: 「料理名 …… 価格」の一覧（現在はこちら）
  */
 import Section from '@/components/Section.astro';
 import SectionHeading from '@/components/SectionHeading.astro';
@@ -29,7 +29,13 @@ const recommended: Entry[] = [
   ),
 ].slice(0, 6);
 
-const hasPhotos = recommended.some(({ item }) => item.image);
+/**
+ * 写真付きカードに切り替えるかどうか。
+ * 料理写真はランチ・ディナーページに掲載しており、トップは一覧表示のままにしています。
+ * トップでも写真を見せたいときは true にします。
+ */
+const showPhotos = false;
+const hasPhotos = showPhotos && recommended.some(({ item }) => item.image);
 ---
 
 <Section id="recommend" tone="ivory">

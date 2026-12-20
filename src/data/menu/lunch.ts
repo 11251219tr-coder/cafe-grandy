@@ -29,9 +29,21 @@ export const lunchServices: string[] = [
 ];
 
 export const lunchItems: MenuItem[] = [
-  { id: 'lunch-hamburg', name: 'ハンバーグ', price: 1600, recommended: true },
+  {
+    id: 'lunch-hamburg',
+    name: 'ハンバーグ',
+    price: 1600,
+    recommended: true,
+    image: 'menu/lunch-hamburg.jpg',
+  },
   { id: 'lunch-shogayaki', name: '豚生姜焼き', price: 1300 },
-  { id: 'lunch-karaage', name: '鶏唐揚げ', price: 1300, recommended: true },
+  {
+    id: 'lunch-karaage',
+    name: '鶏唐揚げ',
+    price: 1300,
+    recommended: true,
+    image: 'menu/lunch-karaage.jpg',
+  },
   { id: 'lunch-rosukatsu', name: 'ロースかつ', price: 1100 },
   { id: 'lunch-hirekatsu', name: 'ヒレカツ', price: 1500 },
   { id: 'lunch-menchikatsu', name: 'メンチカツ', price: 1100 },

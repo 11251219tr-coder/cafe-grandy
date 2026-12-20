@@ -11,6 +11,10 @@ import MenuCard from '@/components/menu/MenuCard.astro';
 import MenuFooter from '@/components/menu/MenuFooter.astro';
 import { lunchInfo, lunchItems, lunchServices } from '@/data/menu/lunch';
 import { getImage } from '@/lib/images';
+
+// 写真のある料理は大きめのカードで先に並べ、残りは文字のカードで続けます
+const photoItems = lunchItems.filter((item) => item.image);
+const textItems = lunchItems.filter((item) => !item.image);
 ---
 
 <BaseLayout title="ランチメニュー" description="Cafe Grandy のランチメニュー。">
@@ -34,8 +38,17 @@ import { getImage } from '@/lib/images';
 
   <Section>
     <SectionHeading en="Menu" ja="ランチメニュー" />
+    {
+      photoItems.length > 0 && (
+        <div class="lunch-photos">
+          {photoItems.map((item) => (
+            <MenuCard item={item} sizes="(min-width: 48rem) 50vw, 100vw" />
+          ))}
+        </div>
+      )
+    }
     <div class="lunch-grid">
-      {lunchItems.map((item) => <MenuCard item={item} />)}
+      {textItems.map((item) => <MenuCard item={item} />)}
     </div>
     <MenuFooter other={{ href: '/dinner/', label: 'ディナーメニューを見る' }} />
   </Section>
@@ -73,7 +86,17 @@ import { getImage } from '@/lib/images';
     gap: var(--space-sm);
   }
 
+  .lunch-photos {
+    display: grid;
+    gap: var(--space-lg);
+    margin-bottom: var(--space-xl);
+  }
+
   @media (min-width: 48rem) {
+    .lunch-photos {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
     .service__list {
       padding: var(--space-sm) var(--space-lg);
     }

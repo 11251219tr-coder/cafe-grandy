@@ -32,7 +32,10 @@ const headingId = `cat-${category.id}`;
     withPhoto.length > 0 && (
       <div class="category__cards">
         {withPhoto.map((item) => (
-          <MenuCard item={item} sizes="(min-width: 48rem) 50vw, 100vw" />
+          <MenuCard
+            item={item}
+            sizes={withPhoto.length === 1 ? '(min-width: 48rem) 50rem, 100vw' : '(min-width: 48rem) 50vw, 100vw'}
+          />
         ))}
       </div>
     )
@@ -108,6 +111,11 @@ const headingId = `cat-${category.id}`;
   @media (min-width: 48rem) {
     .category__cards {
       grid-template-columns: repeat(2, 1fr);
+    }
+
+    /* 写真付きの料理が1品だけのときは、片側が空かないよう列いっぱいに大きく表示 */
+    .category__cards > :global(.menu-card:only-child) {
+      grid-column: 1 / -1;
     }
   }
 </style>
