@@ -18,7 +18,10 @@ const photoItems = lunchItems.filter((item) => item.image);
 const textItems = lunchItems.filter((item) => !item.image);
 ---
 
-<BaseLayout title="ランチメニュー" description="Cafe Grandy のランチメニュー。">
+<BaseLayout
+  title="ランチメニュー"
+  description={`愛知県一宮市のCafe Grandy（カフェ グランディ）のランチメニュー。ハンバーグ・鶏唐揚げ・焼鯖などの定食を、${lunchInfo.hours}にご用意しています。定食にはごはん・お味噌汁・サラダ小鉢が付きます。`}
+>
   <PageHeader
     en={lunchInfo.en}
     ja={`${lunchInfo.label}メニュー`}

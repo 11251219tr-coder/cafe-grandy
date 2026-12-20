@@ -12,9 +12,10 @@ import MenuHighlights from '@/components/home/MenuHighlights.astro';
 import News from '@/components/home/News.astro';
 import { news } from '@/data/news';
 import Access from '@/components/home/Access.astro';
+import { restaurantJsonLd } from '@/lib/structuredData';
 ---
 
-<BaseLayout>
+<BaseLayout structuredData={restaurantJsonLd()}>
   <Hero />
   <Concept />
   <MealEntrances />

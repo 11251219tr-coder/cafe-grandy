@@ -55,7 +55,7 @@ export type MealInfo = {
   cardText: string;
   /**
    * ランチ・ディナーページ冒頭の写真（src/assets/images/ からのパス）。16:10 の枠で表示します。
-   * 冒頭専用のファイル（pages/lunch-header.jpg など）なので、同じ名前で上書きすれば差し替えられます。
+   * メニューや他のページの写真と同じファイルを指定してもかまいません（現在はランチ＝定食、ディナー＝麻婆豆腐）。
    */
   image?: string;
   imageAlt: string;

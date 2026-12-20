@@ -73,6 +73,7 @@ const { item } = Astro.props;
 
   .menu-row__price {
     flex: 0 0 auto;
+    margin-left: auto; /* 料理名が長くて価格が次の行に回ったときも右端にそろえる */
     font-family: var(--font-en);
     font-size: var(--text-lg);
     /* 欧文書体の数字は高さが不揃い（オールドスタイル）なので、高さと幅をそろえて読みやすく */

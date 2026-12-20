@@ -11,6 +11,7 @@
 import Section from '@/components/Section.astro';
 import SectionHeading from '@/components/SectionHeading.astro';
 import Photo from '@/components/Photo.astro';
+import { priceNote } from '@/data/menu/common';
 import { dinnerCategories } from '@/data/menu/dinner';
 import { lunchItems } from '@/data/menu/lunch';
 import type { MenuItem } from '@/data/menu/types';
@@ -84,9 +85,20 @@ const hasPhotos = showPhotos && recommended.some(({ item }) => item.image);
       </ul>
     )
   }
+
+  {/* 価格の注記（ランチ・ディナーページ下部と同じ文言） */}
+  {recommended.length > 0 && <p class="rec-note">{priceNote}</p>}
 </Section>
 
 <style>
+  .rec-note {
+    margin-top: var(--space-lg);
+    font-size: var(--text-sm);
+    line-height: 1.9;
+    text-align: center;
+    color: var(--color-muted);
+  }
+
   .rec-empty {
     font-size: var(--text-sm);
     text-align: center;

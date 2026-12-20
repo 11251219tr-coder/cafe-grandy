@@ -12,7 +12,10 @@ import { dinnerCategories, dinnerExtraNotes, dinnerInfo } from '@/data/menu/dinn
 import { getImage } from '@/lib/images';
 ---
 
-<BaseLayout title="ディナーメニュー" description="Cafe Grandy のディナーメニュー。">
+<BaseLayout
+  title="ディナーメニュー"
+  description={`愛知県一宮市のCafe Grandy（カフェ グランディ）のディナーメニュー。特大の縞ホッケなど北海道直送の魚料理をはじめ、炒め物・揚げ物・焼き物・おつまみと、ビール・日本酒・ワインなどのお酒を${dinnerInfo.hours}にご用意しています。`}
+>
   <PageHeader
     en={dinnerInfo.en}
     ja={`${dinnerInfo.label}メニュー`}
@@ -175,6 +178,17 @@ import { getImage } from '@/lib/images';
       flex-wrap: wrap;
       justify-content: center;
       overflow: visible;
+    }
+  }
+
+  /* 1024px前後では左右の余白を少し詰めて、全カテゴリーを1段に収める（文字の大きさ・押せる高さはそのまま） */
+  @media (min-width: 64rem) and (max-width: 74.99rem) {
+    .cat-nav__list {
+      gap: var(--space-2xs);
+    }
+
+    .cat-nav__link {
+      padding-inline: 0.625rem;
     }
   }
 </style>
